@@ -51,6 +51,10 @@ jobs:
           echo "::error::Tag $TAG does not match package.json version $version (expected v$version)."
           exit 1
 
+      # build.js minifies with esbuild and the tests need jsdom.
+      - name: Install dev dependencies
+        run: npm ci
+
       - name: Build
         run: node build.js
       - name: Check that the committed build is up to date
@@ -61,6 +65,9 @@ jobs:
             git --no-pager diff --stat
             exit 1
           fi
+      - name: Test
+        run: npm test
+
       - name: List the packed files
         run: npm pack --dry-run
 

@@ -15,7 +15,7 @@ Closes #
 
 ## Checklist
 
-- [ ] I edited only `nyx.css` / `nyx.js` (not the generated `components/*.css` or `nyx.min.*`)
+- [ ] I edited only source files such as `src/nyx.css` / `src/nyx.js` (not the generated `dist/` files or `index.ar.html`)
 - [ ] I ran `npm run build` and committed the regenerated files (`npm run build:check` passes)
 - [ ] Verified in both **light** and **dark** themes
 - [ ] Verified **RTL / Arabic** where relevant
