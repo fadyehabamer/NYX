@@ -8,21 +8,22 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
-<meta name="theme-color" content="#0b0b0f" />
+<meta name="theme-color" content="#000000" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../src/nyx.css" />
+<link rel="stylesheet" href="../assets/site.css" />
 <style>
-  .db{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 57px)}
-  .db-side{border-inline-end:1px solid var(--nyx-border);padding:var(--nyx-s4);background:var(--nyx-surface)}
+  .db{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - var(--site-nav-h))}
+  .db-side{border-inline-end:1px solid var(--nyx-border);padding:var(--nyx-s4) var(--nyx-s3)}
   .db-main{padding:var(--nyx-s5);max-width:1100px}
   .db-view[hidden]{display:none}
   .db-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--nyx-s5);gap:var(--nyx-s4);flex-wrap:wrap}
   .db-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--nyx-s4)}
   .db-cols{display:grid;grid-template-columns:1.7fr 1fr;gap:var(--nyx-s4);margin-top:var(--nyx-s4);align-items:start}
-  .trend{font-size:var(--nyx-fs-xs);font-weight:600}
-  .trend.up{color:var(--nyx-accent-2)}.trend.down{color:var(--nyx-danger)}
+  .trend{font-size:var(--nyx-fs-xs);font-weight:500}
+  .trend.up{color:var(--nyx-success)}.trend.down{color:var(--nyx-danger)}
   .prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--nyx-s4)}
   .cal-wrap{display:flex;gap:var(--nyx-s4);align-items:flex-start}
   .cal-wrap .cal-main{flex:1}
@@ -32,25 +33,56 @@
   .cal-grid .day{aspect-ratio:1;display:grid;place-items:center;border-radius:var(--nyx-radius);font-size:var(--nyx-fs-sm);cursor:pointer;position:relative;transition:background .15s var(--nyx-ease);border:1px solid transparent}
   .cal-grid .day:hover{background:var(--nyx-glass)}
   .cal-grid .day.today{border-color:var(--nyx-accent);color:var(--nyx-accent);font-weight:700}
-  .cal-grid .day.selected{background:var(--nyx-accent);color:#fff;box-shadow:var(--nyx-glow)}
+  .cal-grid .day.selected{background:var(--nyx-text);color:var(--nyx-bg)}
   .cal-grid .day.event::after{content:"";position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--nyx-accent-2)}
-  .cal-grid .day.selected.event::after{background:#fff}
+  .cal-grid .day.selected.event::after{background:var(--nyx-bg)}
   .bars{display:flex;align-items:flex-end;gap:12px;height:170px;padding-block:var(--nyx-s4) var(--nyx-s5)}
-  .bars .bar{flex:1;background:linear-gradient(180deg,var(--nyx-accent),var(--nyx-accent-2));border-radius:6px 6px 0 0;position:relative;min-width:12px}
+  .bars .bar{flex:1;background:var(--nyx-accent);border-radius:3px 3px 0 0;position:relative;min-width:12px}
   .bars .bar b{position:absolute;bottom:-22px;inset-inline:0;text-align:center;font-size:var(--nyx-fs-xs);color:var(--nyx-text-muted);font-weight:400;font-family:var(--nyx-font-mono)}
   @media(max-width:920px){.db{grid-template-columns:1fr}.db-side{display:none}.db-kpis{grid-template-columns:repeat(2,1fr)}.db-cols,.prod-grid{grid-template-columns:1fr}.cal-wrap{flex-direction:column}.cal-wrap .nyx-card{width:100%!important}}
+  .ico-media{width:44px;height:44px;stroke-width:1.1;color:var(--nyx-text-muted)}
+  .nyx-cart-thumb .ico-media{width:24px;height:24px;stroke-width:1.4}
 </style>
 </head>
-<body class="nyx nyx-reset">
+<body class="nyx nyx-reset site">
 
-<nav class="nyx-navbar">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l1.5 2h-15L6 16Z"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Z"/><path d="M5 18a2 2 0 0 1 2-2h12"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.5l2 12.5h11l2-9H6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="m8 15 4-5 3 3 5-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v2a3.5 3.5 0 0 1-6.5 1.8h-7A3.5 3.5 0 0 1 2 14v-2a5 5 0 0 1 5-5Z"/><path d="M7 10v4M5 12h4M16 11h.01M18 13h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5.5 9v11h13V9"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v5"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21V3Z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1M9 6.5 9.5 2h5l.5 4.5M9 17.5l.5 4.5h5l.5-4.5"/></symbol>
+  </defs>
+</svg>
+
+<nav class="nyx-navbar site-nav">
   <div class="nyx-flex nyx-items-center nyx-gap-3">
-    <a href="../index.html" class="nyx-flex nyx-items-center nyx-gap-2" style="font-family:var(--nyx-font-display);font-weight:800"><span style="width:26px;height:26px;border-radius:7px;background:linear-gradient(120deg,var(--nyx-accent),var(--nyx-accent-2));display:grid;place-items:center;color:#fff">N</span> Console</a>
+    <a class="site-logo" href="../index.html"><img src="../assets/logo-white.png" alt="Nyx" width="68" height="20" /></a>
   </div>
-  <div class="nyx-search hide-sm" role="button" tabindex="0" data-nyx-toggle="command"><span class="nyx-search-icon">⌕</span><input placeholder="Search…" aria-label="search" readonly tabindex="-1"><span class="nyx-command">⌘K</span></div>
+  <button class="site-search" data-nyx-toggle="command" aria-label="Open command palette"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-search"/></svg><span>Search…</span><kbd>⌘K</kbd></button>
   <div class="nyx-flex nyx-items-center nyx-gap-3">
-    <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" onclick="Nyx.toggleTheme()" aria-label="Toggle theme">◐</button>
-    <span class="nyx-notification-dot" data-count="5">🔔</span>
+    <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" onclick="Nyx.toggleTheme()" aria-label="Toggle theme"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-contrast"/></svg></button>
+    <span class="nyx-notification-dot" data-count="5"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-bell"/></svg></span>
     <span class="nyx-avatar" style="width:32px;height:32px;font-size:12px">FA</span>
   </div>
 </nav>
@@ -58,22 +90,22 @@
 <div class="db">
   <aside class="db-side">
     <nav class="nyx-sidebar">
-      <a data-view="overview" href="#overview">▦ Overview</a>
-      <a data-view="orders" href="#orders">🧾 Orders</a>
-      <a data-view="customers" href="#customers">👥 Customers</a>
-      <a data-view="products" href="#products">📦 Products</a>
-      <a data-view="analytics" href="#analytics">📈 Analytics</a>
-      <a data-view="calendar" href="#calendar">🗓 Calendar</a>
-      <a data-view="settings" href="#settings">⚙ Settings</a>
+      <a data-view="overview" href="#overview"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-grid"/></svg> Overview</a>
+      <a data-view="orders" href="#orders"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-receipt"/></svg> Orders</a>
+      <a data-view="customers" href="#customers"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-users"/></svg> Customers</a>
+      <a data-view="products" href="#products"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-box"/></svg> Products</a>
+      <a data-view="analytics" href="#analytics"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-chart"/></svg> Analytics</a>
+      <a data-view="calendar" href="#calendar"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-calendar"/></svg> Calendar</a>
+      <a data-view="settings" href="#settings"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-settings"/></svg> Settings</a>
     </nav>
     <div class="nyx-divider" style="margin-block:var(--nyx-s4)">Templates</div>
     <nav class="nyx-sidebar">
-      <a class="active" href="dashboard.html">▦ Dashboard</a>
-      <a href="checkout.html">🛒 Checkout</a>
-      <a href="pricing.html">💳 Pricing</a>
-      <a href="auth.html">🔐 Auth</a>
-      <a href="../docs/docs.html">📚 Docs</a>
-      <a href="../index.html">🏠 Home</a>
+      <a class="active" href="dashboard.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-grid"/></svg> Dashboard</a>
+      <a href="checkout.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-cart"/></svg> Checkout</a>
+      <a href="pricing.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-card"/></svg> Pricing</a>
+      <a href="auth.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-lock"/></svg> Auth</a>
+      <a href="../docs/docs.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-book"/></svg> Docs</a>
+      <a href="../index.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-home"/></svg> Home</a>
     </nav>
   </aside>
 
@@ -86,14 +118,14 @@
         <button class="nyx-btn nyx-btn-primary nyx-btn-sm" data-nyx-toggle="modal" data-nyx-target="#newOrder">+ New order</button>
       </div>
       <div class="db-kpis">
-        <div class="nyx-card-stat"><span class="nyx-stat-label">Revenue</span><span class="nyx-stat-num">$48.2k</span><div class="nyx-flex nyx-items-center nyx-justify-between"><span class="trend up">▲ 12.4%</span><span class="nyx-sparkline"><span style="height:40%"></span><span style="height:55%"></span><span style="height:45%"></span><span style="height:70%"></span><span style="height:60%"></span><span style="height:85%"></span></span></div></div>
-        <div class="nyx-card-stat"><span class="nyx-stat-label">Orders</span><span class="nyx-stat-num">1,284</span><div class="nyx-flex nyx-items-center nyx-justify-between"><span class="trend up">▲ 8.1%</span><span class="nyx-sparkline"><span style="height:50%"></span><span style="height:40%"></span><span style="height:65%"></span><span style="height:55%"></span><span style="height:75%"></span><span style="height:80%"></span></span></div></div>
-        <div class="nyx-card-stat"><span class="nyx-stat-label">Customers</span><span class="nyx-stat-num">932</span><div class="nyx-flex nyx-items-center nyx-justify-between"><span class="trend up">▲ 3.9%</span><span class="nyx-sparkline"><span style="height:60%"></span><span style="height:50%"></span><span style="height:55%"></span><span style="height:62%"></span><span style="height:58%"></span><span style="height:70%"></span></span></div></div>
-        <div class="nyx-card-stat"><span class="nyx-stat-label">Refunds</span><span class="nyx-stat-num">2.1%</span><div class="nyx-flex nyx-items-center nyx-justify-between"><span class="trend down">▼ 0.6%</span><span class="nyx-sparkline"><span style="height:70%"></span><span style="height:60%"></span><span style="height:55%"></span><span style="height:45%"></span><span style="height:40%"></span><span style="height:35%"></span></span></div></div>
+        <div class="nyx-card-stat"><span class="nyx-stat-label">Revenue</span><span class="nyx-stat-num">$48.2k</span><div class="nyx-flex nyx-items-center nyx-justify-between"><span class="trend up">+12.4%</span><span class="nyx-sparkline"><span style="height:40%"></span><span style="height:55%"></span><span style="height:45%"></span><span style="height:70%"></span><span style="height:60%"></span><span style="height:85%"></span></span></div></div>
+        <div class="nyx-card-stat"><span class="nyx-stat-label">Orders</span><span class="nyx-stat-num">1,284</span><div class="nyx-flex nyx-items-center nyx-justify-between"><span class="trend up">+8.1%</span><span class="nyx-sparkline"><span style="height:50%"></span><span style="height:40%"></span><span style="height:65%"></span><span style="height:55%"></span><span style="height:75%"></span><span style="height:80%"></span></span></div></div>
+        <div class="nyx-card-stat"><span class="nyx-stat-label">Customers</span><span class="nyx-stat-num">932</span><div class="nyx-flex nyx-items-center nyx-justify-between"><span class="trend up">+3.9%</span><span class="nyx-sparkline"><span style="height:60%"></span><span style="height:50%"></span><span style="height:55%"></span><span style="height:62%"></span><span style="height:58%"></span><span style="height:70%"></span></span></div></div>
+        <div class="nyx-card-stat"><span class="nyx-stat-label">Refunds</span><span class="nyx-stat-num">2.1%</span><div class="nyx-flex nyx-items-center nyx-justify-between"><span class="trend down">−0.6%</span><span class="nyx-sparkline"><span style="height:70%"></span><span style="height:60%"></span><span style="height:55%"></span><span style="height:45%"></span><span style="height:40%"></span><span style="height:35%"></span></span></div></div>
       </div>
       <div class="db-cols">
         <div class="nyx-card" style="padding:0;overflow:hidden">
-          <div class="nyx-flex nyx-items-center nyx-justify-between" style="padding:var(--nyx-s4)"><h3 class="nyx-h4">Recent orders</h3><a class="nyx-btn nyx-btn-ghost nyx-btn-sm" href="#orders">View all →</a></div>
+          <div class="nyx-flex nyx-items-center nyx-justify-between" style="padding:var(--nyx-s4)"><h3 class="nyx-h4">Recent orders</h3><a class="nyx-btn nyx-btn-ghost nyx-btn-sm" href="#orders">View all</a></div>
           <table class="nyx-table nyx-table-sortable" style="border:0;border-radius:0">
             <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
             <tbody>
@@ -107,7 +139,7 @@
         <div class="nyx-card">
           <h3 class="nyx-h4" style="margin-bottom:var(--nyx-s4)">Activity</h3>
           <div class="nyx-timeline">
-            <div class="nyx-tl-item"><div class="nyx-tl-dot"></div><div class="nyx-tl-date">2 min ago</div><div>New order <strong>#10482</strong> · 1,836 ر.س</div></div>
+            <div class="nyx-tl-item"><div class="nyx-tl-dot"></div><div class="nyx-tl-date">2 min ago</div><div>New order <strong>#10482</strong>, 1,836 ر.س</div></div>
             <div class="nyx-tl-item"><div class="nyx-tl-dot"></div><div class="nyx-tl-date">26 min ago</div><div>Payout of <strong>$2,400</strong> initiated</div></div>
             <div class="nyx-tl-item"><div class="nyx-tl-dot"></div><div class="nyx-tl-date">1 hr ago</div><div>New customer <strong>Sara M.</strong> signed up</div></div>
           </div>
@@ -119,7 +151,7 @@
     <section class="db-view" data-view="orders" hidden>
       <div class="db-head"><div><h1 class="nyx-h2">Orders</h1><p class="nyx-caption">1,284 total</p></div>
         <div class="nyx-flex nyx-gap-2">
-          <div class="nyx-search"><span class="nyx-search-icon">⌕</span><input placeholder="Search orders…" aria-label="search orders"></div>
+          <div class="nyx-search"><span class="nyx-search-icon"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-search"/></svg></span><input placeholder="Search orders…" aria-label="search orders"></div>
           <button class="nyx-btn nyx-btn-primary nyx-btn-sm" data-nyx-toggle="modal" data-nyx-target="#newOrder">+ New</button>
         </div>
       </div>
@@ -139,14 +171,14 @@
       </div>
       <div class="nyx-flex nyx-justify-between nyx-items-center" style="margin-top:var(--nyx-s4)">
         <span class="nyx-caption">Showing 7 of 1,284</span>
-        <div class="nyx-pagination"><button>‹</button><button class="active">1</button><button>2</button><button>3</button><button>›</button></div>
+        <div class="nyx-pagination"><button aria-label="Previous page"><svg class="ico ico-sm ico-flip" aria-hidden="true"><use href="#i-prev"/></svg></button><button class="active">1</button><button>2</button><button>3</button><button aria-label="Next page"><svg class="ico ico-sm ico-flip" aria-hidden="true"><use href="#i-next"/></svg></button></div>
       </div>
     </section>
 
     <!-- ============ CUSTOMERS ============ -->
     <section class="db-view" data-view="customers" hidden>
       <div class="db-head"><div><h1 class="nyx-h2">Customers</h1><p class="nyx-caption">932 total</p></div>
-        <div class="nyx-search"><span class="nyx-search-icon">⌕</span><input placeholder="Search customers…" aria-label="search customers"></div>
+        <div class="nyx-search"><span class="nyx-search-icon"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-search"/></svg></span><input placeholder="Search customers…" aria-label="search customers"></div>
       </div>
       <div class="nyx-card" style="padding:0;overflow:hidden">
         <table class="nyx-table" style="border:0;border-radius:0">
@@ -168,12 +200,12 @@
         <button class="nyx-btn nyx-btn-primary nyx-btn-sm">+ Add product</button>
       </div>
       <div class="prod-grid">
-        <div class="nyx-product"><div class="nyx-product-media">🎧<span class="nyx-product-tag nyx-badge nyx-badge-danger">-20%</span></div><div class="nyx-product-body"><div class="nyx-product-title">Wireless Headphones</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">399</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-success">In stock</span></div></div></div>
-        <div class="nyx-product"><div class="nyx-product-media">⌚</div><div class="nyx-product-body"><div class="nyx-product-title">Smart Watch 42mm</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">599</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-success">In stock</span></div></div></div>
-        <div class="nyx-product"><div class="nyx-product-media">📱</div><div class="nyx-product-body"><div class="nyx-product-title">Phone Stand Pro</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">89</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-warning">Low</span></div></div></div>
-        <div class="nyx-product"><div class="nyx-product-media">🔌</div><div class="nyx-product-body"><div class="nyx-product-title">USB-C Charger</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">120</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-danger">Out</span></div></div></div>
-        <div class="nyx-product"><div class="nyx-product-media">🎮</div><div class="nyx-product-body"><div class="nyx-product-title">Game Controller</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">249</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-success">In stock</span></div></div></div>
-        <div class="nyx-product"><div class="nyx-product-media">⌨️</div><div class="nyx-product-body"><div class="nyx-product-title">Mechanical Keyboard</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">459</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-success">In stock</span></div></div></div>
+        <div class="nyx-product"><div class="nyx-product-media"><svg class="ico ico-media" aria-hidden="true"><use href="#i-headphones"/></svg><span class="nyx-product-tag nyx-badge nyx-badge-danger">-20%</span></div><div class="nyx-product-body"><div class="nyx-product-title">Wireless Headphones</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">399</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-success">In stock</span></div></div></div>
+        <div class="nyx-product"><div class="nyx-product-media"><svg class="ico ico-media" aria-hidden="true"><use href="#i-watch"/></svg></div><div class="nyx-product-body"><div class="nyx-product-title">Smart Watch 42mm</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">599</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-success">In stock</span></div></div></div>
+        <div class="nyx-product"><div class="nyx-product-media"><svg class="ico ico-media" aria-hidden="true"><use href="#i-phone"/></svg></div><div class="nyx-product-body"><div class="nyx-product-title">Phone Stand Pro</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">89</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-warning">Low</span></div></div></div>
+        <div class="nyx-product"><div class="nyx-product-media"><svg class="ico ico-media" aria-hidden="true"><use href="#i-plug"/></svg></div><div class="nyx-product-body"><div class="nyx-product-title">USB-C Charger</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">120</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-danger">Out</span></div></div></div>
+        <div class="nyx-product"><div class="nyx-product-media"><svg class="ico ico-media" aria-hidden="true"><use href="#i-gamepad"/></svg></div><div class="nyx-product-body"><div class="nyx-product-title">Game Controller</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">249</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-success">In stock</span></div></div></div>
+        <div class="nyx-product"><div class="nyx-product-media"><svg class="ico ico-media" aria-hidden="true"><use href="#i-keyboard"/></svg></div><div class="nyx-product-body"><div class="nyx-product-title">Mechanical Keyboard</div><div class="nyx-product-foot"><span class="nyx-price"><span class="amt">459</span><span class="cur">ر.س</span></span><span class="nyx-badge nyx-badge-success">In stock</span></div></div></div>
       </div>
     </section>
 
@@ -199,10 +231,10 @@
         </div>
       </div>
       <div class="db-kpis" style="margin-top:var(--nyx-s4)">
-        <div class="nyx-card-stat"><span class="nyx-stat-label">Conversion</span><span class="nyx-stat-num">3.4%</span><span class="trend up">▲ 0.4%</span></div>
-        <div class="nyx-card-stat"><span class="nyx-stat-label">Avg. order</span><span class="nyx-stat-num">1,124 ﷼</span><span class="trend up">▲ 5.2%</span></div>
-        <div class="nyx-card-stat"><span class="nyx-stat-label">Sessions</span><span class="nyx-stat-num">84.1k</span><span class="trend up">▲ 9.8%</span></div>
-        <div class="nyx-card-stat"><span class="nyx-stat-label">Bounce</span><span class="nyx-stat-num">38%</span><span class="trend down">▼ 1.1%</span></div>
+        <div class="nyx-card-stat"><span class="nyx-stat-label">Conversion</span><span class="nyx-stat-num">3.4%</span><span class="trend up">+0.4%</span></div>
+        <div class="nyx-card-stat"><span class="nyx-stat-label">Avg. order</span><span class="nyx-stat-num">1,124 ر.س</span><span class="trend up">+5.2%</span></div>
+        <div class="nyx-card-stat"><span class="nyx-stat-label">Sessions</span><span class="nyx-stat-num">84.1k</span><span class="trend up">+9.8%</span></div>
+        <div class="nyx-card-stat"><span class="nyx-stat-label">Bounce</span><span class="nyx-stat-num">38%</span><span class="trend down">−1.1%</span></div>
       </div>
     </section>
 
@@ -214,9 +246,9 @@
       <div class="cal-wrap">
         <div class="nyx-card cal-main">
           <div class="cal-head">
-            <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" id="calPrev" aria-label="Previous month">‹</button>
+            <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" id="calPrev" aria-label="Previous month"><svg class="ico ico-sm ico-flip" aria-hidden="true"><use href="#i-prev"/></svg></button>
             <strong id="calLabel" class="nyx-h4"></strong>
-            <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" id="calNext" aria-label="Next month">›</button>
+            <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" id="calNext" aria-label="Next month"><svg class="ico ico-sm ico-flip" aria-hidden="true"><use href="#i-next"/></svg></button>
           </div>
           <div class="cal-grid" id="calGrid"></div>
         </div>
@@ -244,7 +276,7 @@
           <div class="nyx-flex nyx-items-center nyx-justify-between" style="margin-bottom:var(--nyx-s4)"><span>Dark mode</span><label class="nyx-toggle"><input type="checkbox" checked onchange="Nyx.toggleTheme()" aria-label="dark mode"><span class="nyx-track"></span></label></div>
           <span class="nyx-label">Accent</span>
           <div class="nyx-flex nyx-gap-2 nyx-wrap">
-            <button class="nyx-btn nyx-btn-glass nyx-btn-sm" onclick="Nyx.setAccent('violet')"><span style="color:#6c63ff">●</span> Violet</button>
+            <button class="nyx-btn nyx-btn-glass nyx-btn-sm" onclick="Nyx.setAccent('violet')"><span style="color:#0b8577">●</span> Teal</button>
             <button class="nyx-btn nyx-btn-glass nyx-btn-sm" onclick="Nyx.setAccent('emerald')"><span style="color:#10b981">●</span> Emerald</button>
             <button class="nyx-btn nyx-btn-glass nyx-btn-sm" onclick="Nyx.setAccent('rose')"><span style="color:#f43f6b">●</span> Rose</button>
             <button class="nyx-btn nyx-btn-glass nyx-btn-sm" onclick="Nyx.setAccent('amber')"><span style="color:#f59e0b">●</span> Amber</button>
@@ -256,7 +288,7 @@
           <label class="nyx-checkbox" style="display:flex;margin-bottom:10px"><input type="checkbox"><span class="nyx-box"></span> Weekly summary</label>
           <label class="nyx-checkbox" style="display:flex"><input type="checkbox" checked><span class="nyx-box"></span> Product mentions</label>
         </div>
-        <div class="nyx-flex nyx-justify-end nyx-gap-2"><button class="nyx-btn nyx-btn-ghost">Cancel</button><button class="nyx-btn nyx-btn-primary" onclick="Nyx.toast('Settings saved ✓','success')">Save changes</button></div>
+        <div class="nyx-flex nyx-justify-end nyx-gap-2"><button class="nyx-btn nyx-btn-ghost">Cancel</button><button class="nyx-btn nyx-btn-primary" onclick="Nyx.toast('Settings saved','success')">Save changes</button></div>
       </div>
     </section>
 
@@ -266,19 +298,19 @@
 <!-- new order modal -->
 <div class="nyx-modal" id="newOrder" role="dialog" aria-modal="true" aria-labelledby="noTitle">
   <div class="nyx-modal-box">
-    <div class="nyx-flex nyx-items-center nyx-justify-between" style="margin-bottom:var(--nyx-s4)"><h3 class="nyx-h3" id="noTitle">New order</h3><button class="nyx-btn nyx-btn-icon nyx-btn-ghost" data-nyx-dismiss aria-label="Close">✕</button></div>
+    <div class="nyx-flex nyx-items-center nyx-justify-between" style="margin-bottom:var(--nyx-s4)"><h3 class="nyx-h3" id="noTitle">New order</h3><button class="nyx-btn nyx-btn-icon nyx-btn-ghost" data-nyx-dismiss aria-label="Close"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <label class="nyx-label">Customer</label>
     <div class="nyx-combobox" style="margin-bottom:var(--nyx-s4)"><input class="nyx-input" placeholder="Search customer…" aria-label="customer"><div class="nyx-combobox-menu"><div class="nyx-combobox-opt">Lina H.</div><div class="nyx-combobox-opt">Omar K.</div><div class="nyx-combobox-opt">Sara M.</div><div class="nyx-combobox-opt">Yousef A.</div><div class="nyx-combobox-empty">No matches</div></div></div>
     <label class="nyx-label">Amount</label>
     <div class="nyx-input-group" style="margin-bottom:var(--nyx-s5)"><span class="nyx-addon">ر.س</span><input class="nyx-input" type="number" placeholder="0.00" aria-label="amount"></div>
-    <div class="nyx-flex nyx-justify-between nyx-gap-3"><button class="nyx-btn nyx-btn-ghost" data-nyx-dismiss>Cancel</button><button class="nyx-btn nyx-btn-primary" onclick="Nyx.toast('Order created ✓','success');Nyx.closeAll()">Create</button></div>
+    <div class="nyx-flex nyx-justify-between nyx-gap-3"><button class="nyx-btn nyx-btn-ghost" data-nyx-dismiss>Cancel</button><button class="nyx-btn nyx-btn-primary" onclick="Nyx.toast('Order created','success');Nyx.closeAll()">Create</button></div>
   </div>
 </div>
 
 <!-- command palette -->
 <div class="nyx-command-palette" id="cp" role="dialog" aria-modal="true" aria-label="Command palette">
-  <div class="nyx-cp-box"><div class="nyx-cp-input"><span class="nyx-search-icon">⌕</span><input placeholder="Jump to…" aria-label="command"><span class="nyx-command">esc</span></div>
-    <div class="nyx-cp-list"><a class="nyx-cp-item" href="#overview">▦ Overview</a><a class="nyx-cp-item" href="#orders">🧾 Orders</a><a class="nyx-cp-item" href="#customers">👥 Customers</a><a class="nyx-cp-item" href="#products">📦 Products</a><a class="nyx-cp-item" href="#analytics">📈 Analytics</a><a class="nyx-cp-item" href="#calendar">🗓 Calendar</a><a class="nyx-cp-item" href="#settings">⚙ Settings</a></div>
+  <div class="nyx-cp-box"><div class="nyx-cp-input"><span class="nyx-search-icon"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-search"/></svg></span><input placeholder="Jump to…" aria-label="command"><span class="nyx-command">esc</span></div>
+    <div class="nyx-cp-list"><a class="nyx-cp-item" href="#overview"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-grid"/></svg> Overview</a><a class="nyx-cp-item" href="#orders"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-receipt"/></svg> Orders</a><a class="nyx-cp-item" href="#customers"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-users"/></svg> Customers</a><a class="nyx-cp-item" href="#products"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-box"/></svg> Products</a><a class="nyx-cp-item" href="#analytics"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-chart"/></svg> Analytics</a><a class="nyx-cp-item" href="#calendar"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-calendar"/></svg> Calendar</a><a class="nyx-cp-item" href="#settings"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-settings"/></svg> Settings</a></div>
   </div>
 </div>
 
@@ -331,7 +363,7 @@ function renderEvents() {
   var k = cal.sel || key(today.getFullYear(), today.getMonth(), today.getDate());
   document.getElementById('calDayLabel').textContent = k;
   var evs = EVENTS[k] || [], box = document.getElementById('calEvents');
-  if (!evs.length) { box.innerHTML = '<div class="nyx-empty" style="padding:var(--nyx-s4)"><div class="nyx-empty-icon">🗓</div><div class="nyx-caption">No events</div></div>'; return; }
+  if (!evs.length) { box.innerHTML = '<div class="nyx-empty" style="padding:var(--nyx-s4)"><div class="nyx-caption">No events on this day</div></div>'; return; }
   box.innerHTML = evs.map(function (e) { return '<div class="nyx-alert nyx-alert-' + e.b + '"><span class="nyx-alert-icon">•</span><div>' + e.t + '</div></div>'; }).join('');
 }
 document.getElementById('calPrev').addEventListener('click', function () { if (--cal.m < 0) { cal.m = 11; cal.y--; } renderCalendar(); });

@@ -564,30 +564,35 @@ const inlineJson = (o) => JSON.stringify(o)
   .replace(/</g, '\\u003c')                                        // can't open a tag (</script>, <!--)
   .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');   // not valid raw in a JS string
 
+// The page ships inside the npm package without assets/, so the site theme is inlined.
 function referenceStyles() {
   return `
-    .ref-shell{max-width:1100px;margin-inline:auto;padding:var(--nyx-s5) var(--nyx-s4) var(--nyx-s8)}
-    .ref-head{display:flex;flex-wrap:wrap;gap:var(--nyx-s3);align-items:baseline;justify-content:space-between;margin-bottom:var(--nyx-s2)}
-    .ref-search{position:sticky;top:0;z-index:20;padding:var(--nyx-s3) 0;background:var(--nyx-bg);border-bottom:1px solid var(--nyx-border)}
-    .ref-search input{font-family:var(--nyx-font-mono)}
-    .ref-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--nyx-s3)}
-    .ref-filters button{cursor:pointer;font:inherit;font-size:var(--nyx-fs-sm)}
-    .ref-filters button[aria-pressed="true"]{background:color-mix(in srgb,var(--nyx-accent) 16%,transparent);border-color:var(--nyx-accent);color:var(--nyx-accent)}
-    .ref-status{margin:var(--nyx-s4) 0 var(--nyx-s2);font-size:var(--nyx-fs-sm);color:var(--nyx-text-muted)}
-    .ref-list{display:grid;gap:var(--nyx-s3)}
-    .ref-row{padding:var(--nyx-s4);display:grid;gap:var(--nyx-s2);align-content:start}
-    .ref-row h3{margin:0;font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-base);font-weight:600;word-break:break-word}
-    .ref-row p{margin:0;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
-    .ref-top{display:flex;flex-wrap:wrap;gap:var(--nyx-s2);align-items:center;justify-content:space-between}
+${read('assets/site.css').trimEnd()}
+
+    .ref-shell{max-width:1000px;margin-inline:auto;padding:var(--nyx-s7) var(--nyx-s5) var(--nyx-s9)}
+    .ref-shell h1{margin:0;font-family:var(--nyx-font-display);font-weight:600;font-size:40px;line-height:1.15;letter-spacing:-.04em}
+    .ref-lead{margin:var(--nyx-s3) 0 0;max-width:70ch;color:var(--nyx-text-muted);line-height:1.6}
+    .ref-lead a{color:var(--site-link)}
+    .ref-search{position:sticky;top:var(--site-nav-h);z-index:20;margin-top:var(--nyx-s5);padding:var(--nyx-s4) 0 0;background:var(--nyx-bg);border-bottom:1px solid var(--nyx-border)}
+    .ref-search .nyx-input{height:44px;font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-sm);background:var(--nyx-surface)}
+    .ref-filters{display:flex;gap:var(--nyx-s5);margin-top:var(--nyx-s2);overflow-x:auto;scrollbar-width:none}
+    .ref-filters button{flex:none;cursor:pointer;padding:10px 0;border:0;border-bottom:2px solid transparent;background:none;color:var(--nyx-text-muted);font:inherit;font-size:var(--nyx-fs-sm)}
+    .ref-filters button:hover{color:var(--nyx-text)}
+    .ref-filters button:focus-visible{outline-offset:-2px}
+    .ref-filters button[aria-pressed="true"]{color:var(--nyx-text);border-bottom-color:var(--nyx-text)}
+    .ref-status{margin:var(--nyx-s4) 0 0;font-size:var(--nyx-fs-sm);color:var(--nyx-text-muted)}
+    .ref-row{display:grid;gap:var(--nyx-s2);padding:var(--nyx-s5) 0;border-bottom:1px solid var(--nyx-border)}
+    .ref-row h3{margin:0;font-family:var(--nyx-font-mono);font-size:15px;font-weight:500;overflow-wrap:anywhere}
+    .ref-row p{margin:0;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm);line-height:1.6}
+    .ref-top{display:flex;flex-wrap:wrap;gap:var(--nyx-s2) var(--nyx-s4);align-items:center;justify-content:space-between}
     .ref-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-    .ref-meta code{font-size:var(--nyx-fs-xs)}
-    .ref-kv{display:grid;grid-template-columns:auto 1fr;gap:4px var(--nyx-s3);font-size:var(--nyx-fs-sm)}
+    .ref-kv{display:grid;grid-template-columns:88px minmax(0,1fr);gap:6px var(--nyx-s3);margin:0;font-size:var(--nyx-fs-sm)}
     .ref-kv dt{color:var(--nyx-text-muted)}
     .ref-kv dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
-    .ref-swatch{width:16px;height:16px;border-radius:4px;border:1px solid var(--nyx-border);display:inline-block;vertical-align:-3px}
-    .ref-code{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);background:var(--nyx-surface-2);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-sm);padding:1px 6px;white-space:nowrap}
-    mark{background:color-mix(in srgb,var(--nyx-accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px}
-    @media(max-width:640px){.ref-kv{grid-template-columns:1fr}}`;
+    .ref-swatch{width:16px;height:16px;border-radius:4px;border:1px solid var(--nyx-border);display:inline-block}
+    .ref-code{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);background:var(--nyx-surface-2);border-radius:var(--nyx-radius-sm);padding:2px 6px;overflow-wrap:anywhere}
+    mark{background:color-mix(in srgb,var(--nyx-accent) 35%,transparent);color:inherit;border-radius:2px}
+    @media(max-width:640px){.ref-shell{padding:var(--nyx-s6) var(--nyx-s4) var(--nyx-s8)}.ref-shell h1{font-size:32px}.ref-kv{grid-template-columns:1fr}}`;
 }
 
 // Everything the page needs to run: index the manifest, filter, render.
@@ -695,11 +700,11 @@ function referenceScript() {
       ? 'Showing ' + Math.min(hits.length, LIMIT) + ' of ' + hits.length + ' matches' + (q ? ' for "' + q + '"' : '') + '.'
       : 'No matches' + (q ? ' for "' + q + '"' : '') + '.';
     list.innerHTML = hits.slice(0, LIMIT).map((r) =>
-      '<article class="nyx-card ref-row" id="' + esc(r.kind + '-' + r.name.replace(/[^\\w-]/g, '')) + '">'
+      '<article class="ref-row" id="' + esc(r.kind + '-' + r.name.replace(/[^\\w-]/g, '')) + '">'
       + '<div class="ref-top"><h3>' + highlight(r.name, terms) + '</h3>'
-      + '<div class="ref-meta">' + chip(r.kind, 'info') + r.meta + '</div></div>'
+      + '<div class="ref-meta">' + chip(r.kind) + r.meta + '</div></div>'
       + '<p>' + esc(r.sub || '') + '</p>' + r.body + '</article>').join('')
-      || '<div class="nyx-empty"><div class="nyx-empty-icon">∅</div><p>Nothing matches that search.</p></div>';
+      || '<div class="nyx-empty"><p>Nothing matches that search. Try a shorter term or switch back to Everything.</p></div>';
     const url = new URL(location.href);
     q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
     kind !== 'all' ? url.searchParams.set('kind', kind) : url.searchParams.delete('kind');
@@ -741,31 +746,42 @@ function buildReferencePage(manifest) {
 <title>Nyx reference — every class &amp; behaviour · v${VERSION}</title>
 <meta name="description" content="Searchable reference for every Nyx class, behaviour, attribute, event, JS method and design token. Generated from source." />
 <link rel="canonical" href="${SITE}/reference.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="src/nyx.css" />
 <style>${referenceStyles()}
 </style>
 </head>
-<body class="nyx">
-<main class="ref-shell">
-  <div class="ref-head">
-    <div>
-      <h1>Nyx reference</h1>
-      <p class="nyx-text-muted">Every class and behaviour, generated from <code class="ref-code">src/nyx.css</code> + <code class="ref-code">src/nyx.js</code>. Machine-readable twin: <a class="ref-code" href="dist/manifest.json">dist/manifest.json</a></p>
-    </div>
-    <div class="ref-meta">
-      <span class="nyx-badge nyx-badge-info">v${VERSION}</span>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" onclick="Nyx.toggleTheme()" aria-label="Toggle theme">◐ Theme</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" onclick="Nyx.toggleDir()" aria-label="Toggle direction">⇄ Dir</button>
-      <a class="nyx-btn nyx-btn-sm nyx-btn-ghost" href="docs/docs.html">Docs</a>
+<body class="nyx nyx-reset site">
+<nav class="nyx-navbar site-nav">
+  <div class="site-nav-start">
+    <a class="site-logo" href="${SITE}/"><img src="${SITE}/assets/logo-white.png" alt="Nyx" width="68" height="20" /></a>
+    <span class="site-ver">v${VERSION}</span>
+    <div class="site-links">
+      <a href="docs/docs.html#/introduction">Docs</a>
+      <a href="docs/docs.html#/buttons">Components</a>
+      <a href="docs/docs.html#/theming">Theming</a>
+      <a href="docs/docs.html#/rtl">RTL</a>
+      <a href="reference.html" class="active" aria-current="page">Reference</a>
+      <a href="docs/docs.html#/examples">Templates</a>
     </div>
   </div>
+  <div class="site-nav-end">
+    <button class="site-text" style="border:0;background:none;cursor:pointer;font-family:inherit" onclick="Nyx.toggleTheme()">Theme</button>
+    <button class="site-text" style="border:0;background:none;cursor:pointer;font-family:inherit" onclick="Nyx.toggleDir()">Direction</button>
+  </div>
+</nav>
+<main class="ref-shell">
+  <h1>Reference</h1>
+  <p class="ref-lead">Every class and behaviour, generated from <code class="ref-code">src/nyx.css</code> and <code class="ref-code">src/nyx.js</code>. The same data is available as JSON in <a href="dist/manifest.json">dist/manifest.json</a>.</p>
 
   <div class="ref-search">
     <label class="nyx-label" for="q">Search the framework <span class="nyx-kbd">/</span></label>
     <input class="nyx-input" id="q" type="search" autocomplete="off" spellcheck="false"
            placeholder="btn, data-nyx-toggle, nyx:tab-show, --nyx-accent, combobox…" />
     <div class="ref-filters" role="group" aria-label="Filter by kind">
-      ${kinds.map(([k, label], i) => `<button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="${k}" aria-pressed="${i === 0}">${label}</button>`).join('\n      ')}
+      ${kinds.map(([k, label], i) => `<button data-kind="${k}" aria-pressed="${i === 0}">${label}</button>`).join('\n      ')}
     </div>
   </div>
 
@@ -1090,11 +1106,11 @@ function generateArabic() {
   html = html.replace(/&(?:amp;)?family=Aref\+Ruqaa:wght@400;700&(?:amp;)?family=Lalezar/, '');
   // load the self-hosted Thmanyah @font-face so data-font="thmanyah" actually resolves
   // (without this the Arabic faces silently fall back to IBM Plex Sans Arabic).
-  // Preload the two above-the-fold faces (body Sans 400 + hero Serif Display 700) so the
+  // Preload the two above-the-fold faces (body Sans 400 + hero Sans 700) so the
   // swap lands before first paint instead of flashing the fallback.
   html = html.replace('<link rel="stylesheet" href="src/nyx.css" />',
     '<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/thmanyah/thmanyahsans-Regular.woff2" />\n' +
-    '<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/thmanyah/thmanyahserifdisplay-Bold.woff2" />\n' +
+    '<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/thmanyah/thmanyahsans-Bold.woff2" />\n' +
     '<link rel="stylesheet" href="fonts/thmanyah.css" />\n<link rel="stylesheet" href="src/nyx.css" />');
 
   // 2 · translate text nodes + attributes, honoring skip-zones. Anchor / en-only

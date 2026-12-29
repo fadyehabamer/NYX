@@ -7,6 +7,8 @@
 
   /* ---------- helpers ---------- */
   function escHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* Prose fields are plain text: a tag name such as <body> is meant to be read, and `x` is inline code. */
+  function prose(s) { return String(s).replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<span class="nyx-code">$1</span>'); }
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); }
   function isComponent(p) { return p.group !== 'Getting Started' && p.group !== 'Customize' && p.group !== 'Examples'; }
 
@@ -73,9 +75,9 @@
     /* ===== GETTING STARTED ===== */
     {
       id: 'introduction', group: 'Getting Started', title: 'Introduction', added: 'v1.0',
-      summary: 'Nyx is a dark-mode-native CSS/JS component framework. Its design language, Luminous Depth, gives interactive elements an accent glow and layered shadows. Zero dependencies, ~500 lines of CSS and a small vanilla-JS runtime.',
+      summary: 'Nyx is a CSS and JavaScript component framework with dark and light themes and full RTL support. It has no dependencies: one stylesheet and a small vanilla JavaScript runtime.',
       sections: [
-        { title: 'Why Nyx', text: 'Think Bootstrap, but opinionated for the SaaS era and dark by default. You get a complete component library, a token system you can retheme with a single variable, and declarative behaviors that need no JavaScript to wire up.' },
+        { title: 'Why Nyx', text: 'Nyx covers similar ground to Bootstrap, but it is dark by default and built for Arabic as well as English. You get a component library, design tokens you can change with a single variable, and behaviors you switch on with HTML attributes instead of writing JavaScript.' },
         { title: 'At a glance', demo: '<div class="nyx-flex nyx-wrap nyx-gap-3 nyx-items-center"><button class="nyx-btn nyx-btn-primary">Primary</button><button class="nyx-btn nyx-btn-glow">✦ Glow</button><span class="nyx-badge nyx-badge-success">stable</span><span class="nyx-badge-dot">live</span></div>' }
       ],
       classes: [['nyx', 'Required on <body>. Applies the canvas, typography and focus rings.'], ['nyx-reset', 'Optional box-sizing + margin reset for descendants.']]
@@ -234,10 +236,10 @@
         {
           title: 'Open a template', nocode: true, demo:
             '<div class="lp-comp" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">' +
-            '<a href="../examples/dashboard.html" target="_blank" rel="noopener"><div class="nyx-card nyx-card-interactive"><h3 class="nyx-h4">▦ Dashboard</h3><p class="nyx-caption">Sidebar, KPI cards with sparklines, sortable table, activity timeline, ⌘K palette.</p></div></a>' +
-            '<a href="../examples/checkout.html" target="_blank" rel="noopener"><div class="nyx-card nyx-card-interactive"><h3 class="nyx-h4">🛒 Checkout</h3><p class="nyx-caption">Cart with steppers, address, payment cards, coupon and a sticky order summary (VAT).</p></div></a>' +
-            '<a href="../examples/pricing.html" target="_blank" rel="noopener"><div class="nyx-card nyx-card-interactive"><h3 class="nyx-h4">💳 Pricing</h3><p class="nyx-caption">Monthly/yearly toggle, three plans (featured), feature lists and an FAQ accordion.</p></div></a>' +
-            '<a href="../examples/auth.html" target="_blank" rel="noopener"><div class="nyx-card nyx-card-interactive"><h3 class="nyx-h4">🔐 Auth</h3><p class="nyx-caption">Split-screen sign-in / sign-up with tabs, social buttons and an aurora brand panel.</p></div></a>' +
+            '<a href="../examples/dashboard.html" target="_blank" rel="noopener"><div class="nyx-card nyx-card-interactive"><h3 class="nyx-h4">Dashboard</h3><p class="nyx-caption">Sidebar, KPI cards with sparklines, sortable table, activity timeline, ⌘K palette.</p></div></a>' +
+            '<a href="../examples/checkout.html" target="_blank" rel="noopener"><div class="nyx-card nyx-card-interactive"><h3 class="nyx-h4">Checkout</h3><p class="nyx-caption">Cart with steppers, address, payment cards, coupon and a sticky order summary (VAT).</p></div></a>' +
+            '<a href="../examples/pricing.html" target="_blank" rel="noopener"><div class="nyx-card nyx-card-interactive"><h3 class="nyx-h4">Pricing</h3><p class="nyx-caption">Monthly/yearly toggle, three plans (featured), feature lists and an FAQ accordion.</p></div></a>' +
+            '<a href="../examples/auth.html" target="_blank" rel="noopener"><div class="nyx-card nyx-card-interactive"><h3 class="nyx-h4">Auth</h3><p class="nyx-caption">Split-screen sign-in / sign-up with tabs and social buttons.</p></div></a>' +
             '</div>'
         }
       ],
@@ -1805,7 +1807,11 @@
   function L(p, field) { var pg = I18N && I18N.pages && I18N.pages[p.id]; return (pg && pg[field] != null) ? pg[field] : p[field]; }
   function G(g) { return (I18N && I18N._groups && I18N._groups[g]) || g; }
   function C(k, fb) { return (I18N && I18N._ui && I18N._ui[k] != null) ? I18N._ui[k] : fb; }
+  var isAr = document.documentElement.lang === 'ar';
   function S(t) { return (I18N && I18N._terms && I18N._terms[t] != null) ? I18N._terms[t] : t; }
+
+  /* icons come from the <symbol> sprite in docs.html / docs.ar.html */
+  function icon(n, cls) { return '<svg class="ico ico-sm' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
 
   /* ---------- sidebar ---------- */
   function buildSidebar() {
@@ -1814,31 +1820,29 @@
     groups.sort(function (a, b) { return groupRank(a) - groupRank(b); });
     var html = '';
     groups.forEach(function (g) {
-      html += '<div class="docs-group"><div class="label">' + G(g) + '</div>';
+      html += '<div class="docs-group" data-group="' + g + '"><button class="label" aria-expanded="false">' + icon('next', 'ico-flip') + G(g) + '<small>' + num(seen[g].length) + '</small></button><div class="docs-group-body"><div>';
       seen[g].forEach(function (p) {
-        var badges = '';
-        if (isNewSince(p.added)) badges += '<span class="docs-badge-new">' + C('new', 'New') + '</span>';
-        if (isComponent(p)) {
-          badges += p.needsJs
-            ? '<span class="docs-badge-js">' + C('JS', 'JS') + '</span>'
-            : '<span class="docs-badge-css">' + C('CSS', 'CSS') + '</span>';
-        }
-        html += '<a href="#/' + p.id + '" data-id="' + p.id + '">' + L(p, 'title') +
-          (badges ? '<span class="docs-badges">' + badges + '</span>' : '') + '</a>';
+        html += '<a href="#/' + p.id + '" data-id="' + p.id + '"><span>' + L(p, 'title') + '</span>' +
+          (isNewSince(p.added) ? '<span class="docs-new">' + C('new', 'New') + '</span>' : '') + '</a>';
       });
-      html += '</div>';
+      html += '</div></div></div>';
     });
     document.getElementById('docsSide').innerHTML =
-      '<div class="filter"><div class="nyx-search" style="max-width:none;padding:6px 6px 6px 12px"><span class="nyx-search-icon">⌕</span><input id="docsFilter" placeholder="' + C('filter', 'Filter…') + '" aria-label="Filter"></div></div>' +
+      '<input class="docs-filter" id="docsFilter" type="search" placeholder="' + C('filter', 'Filter…') + '" aria-label="' + C('filter', 'Filter') + '">' +
       '<div id="docsNav">' + html + '</div>';
+
+    document.getElementById('docsNav').addEventListener('click', function (e) {
+      var b = e.target.closest('.label'); if (b) openGroup(b.parentNode, !b.parentNode.classList.contains('open'));
+    });
 
     var filter = document.getElementById('docsFilter');
     filter.addEventListener('input', function () {
-      var q = filter.value.toLowerCase();
+      var q = filter.value.trim().toLowerCase();
+      document.getElementById('docsNav').classList.toggle('filtering', !!q);   // while filtering, every matching group is open
       document.querySelectorAll('#docsNav .docs-group').forEach(function (grp) {
         var any = false;
         grp.querySelectorAll('a').forEach(function (a) {
-          var hit = a.textContent.toLowerCase().indexOf(q) > -1;
+          var hit = a.firstChild.textContent.toLowerCase().indexOf(q) > -1;
           a.style.display = hit ? '' : 'none'; if (hit) any = true;
         });
         grp.style.display = any ? '' : 'none';
@@ -1846,11 +1850,63 @@
     });
   }
 
+  function openGroup(grp, open) {
+    grp.classList.toggle('open', open);
+    grp.querySelector('.label').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function num(n) { return isAr ? n.toLocaleString('ar-EG') : String(n); }
+
+  /* ---------- docs home: shown on the Introduction page ---------- */
+  function firstSentence(t) { var m = /^[\s\S]*?[.:](?=\s|$)/.exec(t); return prose((m ? m[0] : t).replace(/:$/, '.')); }
+  function docsHome() {
+    var start = ['installation', 'theming', 'rtl', 'javascript', 'frameworks', 'examples'];
+    var h = '<button class="hub-search" data-nyx-toggle="command">' + icon('search') + '<span>' + C('searchAll', 'Search all pages') + '</span><small>' + num(PAGES.length) + '</small><kbd>⌘K</kbd></button>' +
+      '<h2 class="hub-h">' + C('startHere', 'Start here') + '</h2><div class="hub-grid hub-start">' +
+      start.map(function (id) {
+        var p = byId[id];
+        return '<a href="#/' + id + '"><b>' + L(p, 'title') + icon('next', 'ico-flip') + '</b><span>' + firstSentence(L(p, 'summary')) + '</span></a>';
+      }).join('') + '</div>' +
+      '<h2 class="hub-h">' + C('browse', 'Browse components') + '</h2><div class="hub-grid hub-groups">';
+    GROUP_ORDER.slice(3).forEach(function (g) {
+      var list = PAGES.filter(function (p) { return p.group === g; }); if (!list.length) return;
+      h += '<div><b>' + G(g) + '<small>' + num(list.length) + '</small></b><p>' +
+        list.slice(0, 6).map(function (p) { return '<a href="#/' + p.id + '">' + L(p, 'title') + '</a>'; }).join('') +
+        (list.length > 6 ? '<button data-open-group="' + g + '">' + C('more', 'Show all') + '</button>' : '') + '</p></div>';
+    });
+    return h + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open-group]'); if (!b) return;
+    var grp = document.querySelector('#docsNav [data-group="' + b.getAttribute('data-open-group') + '"]');
+    openGroup(grp, true); openMobileNav(); revealInSidebar(grp);
+  });
+  function revealInSidebar(node) {                       // scroll the rail only, never the page
+    var rail = document.getElementById('docsSide'), a = node.getBoundingClientRect(), r = rail.getBoundingClientRect();
+    if (a.top < r.top + 70 || a.bottom > r.bottom) rail.scrollTop += a.top - r.top - 90;
+  }
+
+  /* ---------- demo toolbar: preview one example in the other theme or direction ---------- */
+  function demoBlock(demo) {
+    return '<div class="docs-demo-bar"><span>' + C('preview', 'Preview') + '</span>' +
+      (isAr ? '' : '<button class="site-icon" data-demo-dir aria-pressed="false" aria-label="Preview right to left" title="Preview right to left">' + icon('swap') + '</button>') +
+      '<button class="site-icon" data-demo-theme aria-pressed="false" aria-label="' + C('flipTheme', 'Preview in the other theme') + '" title="' + C('flipTheme', 'Preview in the other theme') + '">' + icon('contrast') + '</button></div>' +
+      '<div class="docs-demo">' + demo + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-demo-dir],[data-demo-theme]'); if (!b) return;
+    var demo = b.parentNode.nextElementSibling, on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (b.hasAttribute('data-demo-dir')) { if (on) demo.setAttribute('dir', 'rtl'); else demo.removeAttribute('dir'); return; }
+    demo.classList.remove('scope-dark', 'scope-light');
+    if (on) demo.classList.add(document.documentElement.getAttribute('data-theme') === 'light' ? 'scope-dark' : 'scope-light');
+  });
+
   /* ---------- render a page ---------- */
-  function codeBlock(src, lang, hasDemo) {
-    return '<div class="docs-code' + (hasDemo ? '' : ' no-demo') + '">' +
-      '<button class="nyx-btn nyx-btn-icon nyx-btn-sm nyx-btn-glass copy" data-copy aria-label="Copy code">⧉</button>' +
-      '<pre><code>' + hl(src, lang || 'html') + '</code></pre></div>';
+  function codeBlock(src, lang) {
+    var l = lang || 'html';
+    return '<div class="docs-code"><div class="docs-code-bar"><span>' + l + '</span>' +
+      '<button class="site-icon" data-copy aria-label="' + C('copy', 'Copy code') + '">' + icon('copy') + '</button></div>' +
+      '<pre dir="ltr"><code>' + hl(src, l) + '</code></pre></div>';
   }
 
   function renderPage(id) {
@@ -1858,22 +1914,22 @@
     var p = byId[id] || byId.introduction;
     var idx = PAGES.indexOf(p);
     var toc = [];
-    var html = '<div class="doc-head"><div><div class="doc-eyebrow">' + G(p.group) + '</div>' +
-      '<h1 class="nyx-h1">' + L(p, 'title') + '</h1>' +
-      '<p class="nyx-lead nyx-muted">' + L(p, 'summary') + '</p></div>' +
-      '<div class="doc-meta">' + 
-      (p.added ? '<span class="nyx-badge nyx-badge-success">' + C('added', 'Added in') + ' ' + p.added + '</span>' : '') +
-      (isComponent(p) ? '<span class="nyx-badge ' + (p.needsJs ? 'nyx-badge-glow' : 'nyx-badge-glass') + '">' + C(p.needsJs ? 'markupJs' : 'markupOnly', p.needsJs ? 'Markup + JS' : 'Markup Only') + '</span>' : '') +
-      '<a class="nyx-btn nyx-btn-glass nyx-btn-sm" href="../src/nyx.css" target="_blank" rel="noopener">' + C('viewSource', 'View source') + '</a></div></div>';
+    var html = '<nav class="doc-crumbs" aria-label="' + C('crumbs', 'Breadcrumb') + '"><a href="#/introduction">' + C('docs', 'Docs') + '</a>' + icon('next', 'ico-flip') + '<span>' + G(p.group) + '</span></nav>' +
+      '<header class="doc-head"><h1>' + L(p, 'title') + '</h1>' +
+      '<p class="doc-lead">' + prose(L(p, 'summary')) + '</p>' +
+      (p.id === 'introduction' ? docsHome() + '</header>' : '<div class="doc-meta">' +
+      (p.added ? '<span>' + C('added', 'Added in') + ' ' + p.added + '</span>' : '') +
+      (isComponent(p) ? '<span>' + C(p.needsJs ? 'markupJs' : 'markupOnly', p.needsJs ? 'Needs nyx.js' : 'CSS only') + '</span>' : '') +
+      '<a href="../src/nyx.css" target="_blank" rel="noopener">' + C('viewSource', 'View source') + '</a></div></header>');
 
     (L(p, 'sections') || []).forEach(function (s) {
       var sid = slug(s.title); toc.push({ id: sid, title: S(s.title) });
       html += '<section class="doc-section" id="' + sid + '"><h2>' + S(s.title) +
         ' <a class="anchor" href="#/' + p.id + '/' + sid + '" aria-hidden="true">#</a></h2>';
-      if (s.text) html += '<p>' + s.text + '</p>';
-      if (s.demo) html += '<div class="docs-demo">' + s.demo + '</div>';
+      if (s.text) html += '<p>' + prose(s.text) + '</p>';
+      if (s.demo) html += demoBlock(s.demo);
       var codeSrc = s.nocode ? '' : (s.code || (s.demo ? formatHtml(s.demo) : ''));
-      if (codeSrc) html += codeBlock(codeSrc, s.code ? (s.lang || 'html') : 'html', !!s.demo);
+      if (codeSrc) html += codeBlock(codeSrc, s.code ? (s.lang || 'html') : 'html');
       html += '</section>';
     });
 
@@ -1882,22 +1938,22 @@
       toc.push({ id: 'class-reference', title: C('classRef', 'Class reference') });
       html += '<section class="doc-section" id="class-reference"><h2>' + C('classRef', 'Class reference') + ' <a class="anchor" href="#/' + p.id + '/class-reference" aria-hidden="true">#</a></h2>' +
         '<table class="docs-table"><thead><tr><th>' + C('thClass', 'Class / token') + '</th><th>' + C('thDesc', 'Description') + '</th></tr></thead><tbody>' +
-        classes.map(function (r) { return '<tr><td><span class="nyx-code">' + escHtml(r[0]) + '</span></td><td>' + r[1] + '</td></tr>'; }).join('') +
+        classes.map(function (r) { return '<tr><td><span class="nyx-code">' + escHtml(r[0]) + '</span></td><td>' + prose(r[1]) + '</td></tr>'; }).join('') +
         '</tbody></table></section>';
     }
     if (jsApi) {
       toc.push({ id: 'js-api', title: C('jsApi', 'JavaScript API') });
       html += '<section class="doc-section" id="js-api"><h2>' + C('jsApi', 'JavaScript API') + ' <a class="anchor" href="#/' + p.id + '/js-api" aria-hidden="true">#</a></h2>' +
         '<table class="docs-table"><thead><tr><th>' + C('thMethod', 'Method') + '</th><th>' + C('thDesc', 'Description') + '</th></tr></thead><tbody>' +
-        jsApi.map(function (r) { return '<tr><td><span class="nyx-code">' + escHtml(r[0]) + '</span></td><td>' + r[1] + '</td></tr>'; }).join('') +
+        jsApi.map(function (r) { return '<tr><td><span class="nyx-code">' + escHtml(r[0]) + '</span></td><td>' + prose(r[1]) + '</td></tr>'; }).join('') +
         '</tbody></table></section>';
     }
 
     /* pager */
     var prev = PAGES[idx - 1], next = PAGES[idx + 1];
     html += '<nav class="docs-pager">';
-    if (prev) html += '<a class="prev" href="#/' + prev.id + '"><span class="dir">← ' + C('prev', 'Previous') + '</span><span class="ttl">' + L(prev, 'title') + '</span></a>';
-    if (next) html += '<a class="next" href="#/' + next.id + '"><span class="dir">' + C('next', 'Next') + ' →</span><span class="ttl">' + L(next, 'title') + '</span></a>';
+    if (prev) html += '<a class="prev" href="#/' + prev.id + '"><span>' + C('prev', 'Previous') + '</span><span class="ttl">' + icon('prev', 'ico-flip') + L(prev, 'title') + '</span></a>';
+    if (next) html += '<a class="next" href="#/' + next.id + '"><span>' + C('next', 'Next') + '</span><span class="ttl">' + L(next, 'title') + icon('next', 'ico-flip') + '</span></a>';
     html += '</nav>';
 
     var main = document.getElementById('docsMain');
@@ -1913,8 +1969,11 @@
 
     /* sidebar active */
     document.querySelectorAll('#docsNav a').forEach(function (a) {
-      a.classList.toggle('active', a.getAttribute('data-id') === p.id);
+      var on = a.getAttribute('data-id') === p.id;
+      a.classList.toggle('active', on);
+      if (on) { a.setAttribute('aria-current', 'page'); openGroup(a.closest('.docs-group'), true); revealInSidebar(a); } else a.removeAttribute('aria-current');
     });
+    main.classList.toggle('is-home', p.id === 'introduction');
 
     Nyx.init(main);            // wire injected sortable tables etc.
     bindTOC();
@@ -1924,6 +1983,13 @@
 
   /* ---------- TOC scroll + spy ---------- */
   var tocObserver;
+  function markToc(a) {                                    // one marker slides along the rail to the current section
+    if (!a) return;
+    document.querySelectorAll('#docsToc a').forEach(function (x) { x.classList.toggle('active', x === a); });
+    var rail = document.getElementById('docsToc');
+    rail.style.setProperty('--toc-y', a.offsetTop + 'px');
+    rail.style.setProperty('--toc-h', a.offsetHeight + 'px');
+  }
   function bindTOC() {
     document.querySelectorAll('#docsToc a').forEach(function (a) {
       a.addEventListener('click', function (e) {
@@ -1934,14 +2000,14 @@
       });
     });
     if (tocObserver) tocObserver.disconnect();
+    markToc(document.querySelector('#docsToc a'));
     if (!('IntersectionObserver' in window)) return;
     var links = {};
     document.querySelectorAll('#docsToc a').forEach(function (a) { links[a.getAttribute('data-toc')] = a; });
     tocObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) {
-          Object.keys(links).forEach(function (k) { links[k].classList.remove('active'); });
-          if (links[en.target.id]) links[en.target.id].classList.add('active');
+          markToc(links[en.target.id]);
         }
       });
     }, { rootMargin: '-20% 0px -70% 0px' });
@@ -1961,16 +2027,14 @@
   });
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-copy]'); if (!c) return;
-    var code = c.parentElement.querySelector('code');
+    var code = c.closest('.docs-code').querySelector('code');
     if (code && navigator.clipboard) {
       navigator.clipboard.writeText(code.innerText).then(function () {
         var isRtl = document.documentElement.getAttribute('dir') === 'rtl';
         Nyx.toast(isRtl ? 'تم نسخ الرمز' : 'Copied to clipboard', 'success', 1500);
-        c.classList.add('copied');
-        c.innerHTML = '✓';
+        c.innerHTML = icon('check');
         setTimeout(function () {
-          c.classList.remove('copied');
-          c.innerHTML = '⧉';
+          c.innerHTML = icon('copy');
         }, 1500);
       });
     }
@@ -1987,7 +2051,7 @@
     groups.forEach(function (g) {
       seen[g].forEach(function (p) {
         html += '<a class="nyx-cp-item" href="#/' + p.id + '">' + L(p, 'title') +
-          '<small style="opacity:.55;margin-inline-start:auto;font-size:11px">' + G(g) + '</small></a>';
+          '<small style="margin-inline-start:auto;font-size:12px">' + G(g) + '</small></a>';
       });
     });
     list.innerHTML = html;

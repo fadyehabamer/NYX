@@ -28,271 +28,18 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<meta name="theme-color" content="#0b0b0f" />
+<meta name="theme-color" content="#000000" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/thmanyah/thmanyahsans-Regular.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/thmanyah/thmanyahserifdisplay-Bold.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/thmanyah/thmanyahsans-Bold.woff2" />
 <link rel="stylesheet" href="fonts/thmanyah.css" />
 <link rel="stylesheet" href="src/nyx.css" />
-<style>
-  html{scroll-behavior:smooth;scroll-padding-top:104px}
-  [dir="rtl"] .ico-flip{transform:scaleX(-1)}
-  ::selection{background:color-mix(in srgb,var(--nyx-accent) 32%,transparent)}
-  html,body{overflow-x:clip}
-  /* ---- icon system ---- */
-  .ico{width:24px;height:24px;display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-  .ico-sm{width:18px;height:18px}
-
-  /* ============ NAVBAR ============ */
-  .nyx-navbar.lp-nav{position:sticky;top:14px;z-index:60;margin:14px auto 0;max-width:1180px;width:calc(100% - 28px);padding:10px 12px 10px 20px;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-full);background:var(--nyx-bg);box-shadow:var(--nyx-shadow-sm)}
-  .lp-logo{display:inline-flex;align-items:center;line-height:0}
-  .lp-logo .lp-wordmark{height:23px;width:auto;display:block}
-  [data-theme="light"] .lp-logo .lp-wordmark{filter:invert(1)}
-  .lp-links{display:flex;align-items:center;gap:var(--nyx-s5);font-size:var(--nyx-fs-sm);font-weight:500}
-  .lp-links a{color:var(--nyx-text-muted);transition:color .2s var(--nyx-ease)}
-  .lp-links a:hover{color:var(--nyx-text)}
-  .nyx-dropdown-item{display:flex;align-items:center;gap:10px}
-  .nyx-dropdown-item .ico{color:var(--nyx-accent)}
-  /* navbar responsive: collapse secondary items until there's room; keep essential controls */
-  @media(max-width:1080px){
-    .nyx-navbar.lp-nav .lp-links,
-    .nyx-navbar.lp-nav .lp-gh,
-    .nyx-navbar.lp-nav .lp-ver,
-    .nyx-navbar.lp-nav .lp-search .nyx-command{display:none}
-  }
-  @media(max-width:480px){.nyx-navbar.lp-nav .lp-theme{display:none}}
-  @media(max-width:430px){
-    .nyx-navbar.lp-nav{padding:8px 10px;gap:var(--nyx-s2)}
-    .nyx-navbar.lp-nav .nyx-gap-4{gap:var(--nyx-s2)}
-    .nyx-navbar.lp-nav .nyx-btn-sm{padding-inline:10px}
-    .lp-logo .lp-wordmark{height:21px}
-  }
-
-  /* ============ EDITORIAL PRIMITIVES ============ */
-  section.lp{padding-block:var(--nyx-s9)}
-  .lp-head{text-align:center;max-width:660px;margin:0 auto var(--nyx-s7)}
-  .lp-head .nyx-overline{display:block;margin-bottom:var(--nyx-s3)}
-  .lp-head h2{margin:0}
-  .lp-head p{margin-top:var(--nyx-s3)}
-  .lp-eyebrow{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;row-gap:5px;max-width:100%;padding:6px 8px 6px 14px;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-full);font-size:var(--nyx-fs-sm);font-weight:500;color:var(--nyx-text-muted);background:var(--nyx-surface)}
-  .lp-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--nyx-accent)}
-  .lp-eyebrow b{color:var(--nyx-text);font-weight:600}
-  .lp-eyebrow .tag{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);color:var(--nyx-accent);background:color-mix(in srgb,var(--nyx-accent) 14%,transparent);border-radius:var(--nyx-radius-full);padding:2px 9px}
-  .lp-rule{max-width:1180px;margin-inline:auto;height:1px;border:0;background:var(--nyx-border)}
-
-  /* ============ HERO ============ */
-  .hero{position:relative;text-align:center;padding-top:var(--nyx-s9);padding-bottom:var(--nyx-s8)}
-  .hero h1{max-width:16ch;margin-inline:auto;margin-top:var(--nyx-s5);line-height:.98}
-  .hero h1 .l2{display:block}
-  .hero-sub{max-width:580px;margin-inline:auto;margin-top:var(--nyx-s5)}
-  .hero-cta{margin-top:var(--nyx-s6)}
-  .hero-cta .nyx-btn{border-radius:var(--nyx-radius-full)}
-  .install-cmd{display:inline-flex;align-items:center;gap:12px;margin-top:var(--nyx-s5);font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-sm);color:var(--nyx-text);background:var(--nyx-surface);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-full);padding:8px 8px 8px 18px;cursor:pointer;transition:border-color .2s var(--nyx-ease)}
-  .install-cmd:hover{border-color:var(--nyx-accent)}
-  .install-cmd .prompt{color:var(--nyx-accent);font-weight:700}
-  .install-cmd .cp{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--nyx-radius-full);background:var(--nyx-surface-2);color:var(--nyx-text-muted);transition:color .2s var(--nyx-ease)}
-  .install-cmd:hover .cp{color:var(--nyx-text)}
-  .hero-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--nyx-s2) var(--nyx-s5);margin-top:var(--nyx-s5);color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
-  .hero-meta span{display:inline-flex;align-items:center;gap:7px}
-  .hero-meta .ico{color:var(--nyx-accent)}
-
-  /* ============ HERO LIVE-PREVIEW APP FRAME ============ */
-  .app-stage{position:relative;max-width:1000px;margin:var(--nyx-s8) auto 0}
-  .app-frame{position:relative;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-xl);background:var(--nyx-surface);overflow:hidden}
-  .app-bar{display:flex;align-items:center;gap:var(--nyx-s3);padding:12px 16px;border-bottom:1px solid var(--nyx-border);background:var(--nyx-surface-2)}
-  .app-dots{display:inline-flex;gap:7px}
-  .app-dots i{width:11px;height:11px;border-radius:50%;background:var(--nyx-surface-2)}
-  .app-dots i.r{background:#ff5f57}.app-dots i.y{background:#febc2e}.app-dots i.g{background:#28c840}
-  .app-url{flex:1;display:flex;justify-content:center}
-  .app-url span{display:inline-flex;align-items:center;gap:7px;font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);color:var(--nyx-text-muted);background:var(--nyx-surface-2);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-full);padding:5px 14px}
-  .app-url .ico{width:13px;height:13px;color:var(--nyx-text-muted)}
-  .app-body{display:grid;grid-template-columns:60px 1fr}
-  .app-rail{border-inline-end:1px solid var(--nyx-border);padding:var(--nyx-s4) 0;display:flex;flex-direction:column;align-items:center;gap:6px}
-  .app-rail .r-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--nyx-text-muted)}
-  .app-rail .r-ico.on{background:color-mix(in srgb,var(--nyx-accent) 16%,transparent);color:var(--nyx-accent)}
-  .app-rail .r-sp{flex:1}
-  .app-main{padding:var(--nyx-s5);text-align:start}
-  .app-head{display:flex;align-items:center;justify-content:space-between;gap:var(--nyx-s3);flex-wrap:wrap}
-  .app-head h4{margin:0}
-  .app-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--nyx-s3);margin-top:var(--nyx-s4)}
-  .app-kpis .nyx-stat-card{padding:var(--nyx-s3) var(--nyx-s4)}
-  .app-kpis .nyx-stat-num{font-size:var(--nyx-fs-xl)}
-  .app-panel{margin-top:var(--nyx-s4);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-lg);background:var(--nyx-surface);padding:var(--nyx-s4)}
-  .app-panel .nyx-chart-bars{--nyx-chart-h:120px;margin-top:var(--nyx-s4)}
-
-  /* ============ INSTALL ============ */
-  .install-pts{list-style:none;margin:var(--nyx-s4) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--nyx-s3)}
-  .install-pts li{display:flex;align-items:flex-start;gap:10px;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
-  .install-pts .ico{color:var(--nyx-accent);margin-top:1px}
-
-  /* ============ FEATURES BENTO ============ */
-  .lp-bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--nyx-s4)}
-  .lp-cell{position:relative;overflow:hidden;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-lg);background:var(--nyx-surface);padding:var(--nyx-s5);transition:border-color .2s var(--nyx-ease)}
-  .lp-cell:hover{border-color:color-mix(in srgb,var(--nyx-accent) 45%,var(--nyx-border))}
-  .lp-cell h3{margin-top:var(--nyx-s4)}
-  .lp-cell p{margin-top:7px}
-  .b6{grid-column:span 6}.b4{grid-column:span 4}.b3{grid-column:span 3}.b2{grid-column:span 2}
-  .feat-tile{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--nyx-border)}
-  .feat-tile .ico{width:23px;height:23px}
-  .feat-tile.v{color:var(--nyx-accent);background:color-mix(in srgb,var(--nyx-accent) 13%,transparent)}
-  .feat-tile.t{color:var(--nyx-text);background:var(--nyx-surface-2)}
-  .feat-tile.a{color:var(--nyx-warning);background:color-mix(in srgb,var(--nyx-warning) 12%,transparent)}
-  .depth-viz{position:relative;height:120px;margin-top:var(--nyx-s5);border-radius:var(--nyx-radius);overflow:hidden;border:1px solid var(--nyx-border);background:var(--nyx-bg)}
-  .depth-viz .pane{position:absolute;border-radius:10px;border:1px solid var(--nyx-border);background:var(--nyx-surface-2)}
-  .depth-viz .p-a{inset-inline-start:20px;top:20px;width:120px;height:30px}
-  .depth-viz .p-b{inset-inline-start:42px;top:62px;width:150px;height:30px;background:var(--nyx-accent);border:0}
-  .depth-viz .p-c{inset-inline-end:20px;top:26px;width:64px;height:64px;border-radius:14px}
-  .cell-num{font-family:var(--nyx-font-display);font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1;color:var(--nyx-accent)}
-  .resp-row{display:flex;align-items:flex-end;gap:14px;margin-top:var(--nyx-s4);color:var(--nyx-text-muted)}
-  .resp-row .scr{border:1px solid var(--nyx-border);border-radius:8px;background:var(--nyx-surface-2);position:relative}
-  .resp-row .scr::after{content:"";position:absolute;inset:6px;border-radius:4px;background:color-mix(in srgb,var(--nyx-accent) 22%,transparent)}
-  .resp-row .s1{width:34px;height:54px}.resp-row .s2{width:78px;height:50px}.resp-row .s3{width:120px;height:44px}
-  .resp-row span{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs)}
-  /* in-cell live mini-demos */
-  .feat-mini{margin-top:var(--nyx-s4)}
-  .tok-line{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-sm);background:var(--nyx-surface-2);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius);padding:9px 12px;color:var(--nyx-text);display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .tok-line .k{color:var(--nyx-text-muted)}
-  .tok-line .v{color:var(--nyx-accent);font-weight:700}
-  .sw-row{display:inline-flex;gap:9px;margin-top:var(--nyx-s3)}
-  .sw-row i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--nyx-border)}
-  .bidi-demo{display:flex;flex-direction:column;gap:8px}
-  .bidi-demo .row{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius);background:var(--nyx-surface-2);font-size:var(--nyx-fs-sm)}
-  .bidi-demo .row .ico{color:var(--nyx-text-muted)}
-  .code-chip{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-sm);background:#0a0b11;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius);padding:10px 12px;color:var(--nyx-text-muted);overflow-x:auto;white-space:nowrap}
-  .code-chip .t{color:var(--nyx-text-muted)}
-  .code-chip .a{color:var(--nyx-accent)}
-  /* responsive + a11y showcase (features wide cell) */
-  .ra-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:var(--nyx-s6);align-items:center;margin-top:var(--nyx-s5)}
-  .ra-devices{display:flex;align-items:flex-end;justify-content:center;gap:var(--nyx-s5)}
-  .ra-dev{display:flex;flex-direction:column;align-items:center;gap:9px}
-  .ra-screen{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--nyx-border);border-radius:12px;background:var(--nyx-surface-2)}
-  .ra-screen .bar{flex:none;height:8px;border-radius:3px;background:var(--nyx-accent)}
-  .ra-screen .rows{flex:1;display:grid;gap:5px;grid-auto-rows:1fr}
-  .ra-screen .rows i{border-radius:4px;background:var(--nyx-surface);border:1px solid var(--nyx-border)}
-  .ra-screen .rows i:first-child{background:color-mix(in srgb,var(--nyx-accent) 22%,transparent);border-color:color-mix(in srgb,var(--nyx-accent) 35%,transparent)}
-  .ra-dev.desk .ra-screen{width:176px;height:110px}
-  .ra-dev.desk .rows{grid-template-columns:repeat(3,1fr)}
-  .ra-dev.tab .ra-screen{width:108px;height:96px}
-  .ra-dev.tab .rows{grid-template-columns:repeat(2,1fr)}
-  .ra-dev.phone .ra-screen{width:58px;height:110px}
-  .ra-dev.phone .rows{grid-template-columns:1fr}
-  .ra-w{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);color:var(--nyx-text-muted)}
-  .ra-a11y{list-style:none;margin:0;padding:0;display:grid;gap:var(--nyx-s2)}
-  .ra-check{display:flex;align-items:center;gap:10px;font-size:var(--nyx-fs-sm);color:var(--nyx-text)}
-  .ra-check .ico{color:var(--nyx-accent);flex:none}
-  @media(max-width:780px){.ra-grid{grid-template-columns:1fr;gap:var(--nyx-s5)}}
-  @media(max-width:560px){.ra-dev.desk .ra-screen{width:130px;height:84px}.ra-dev.tab .ra-screen{width:82px;height:74px}.ra-dev.phone .ra-screen{width:46px;height:84px}.ra-devices{gap:var(--nyx-s4)}}
-
-  /* ============ COMPONENTS GRID ============ */
-  .lp-comp{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--nyx-s4)}
-  .lp-comp a{text-decoration:none}
-  .comp-ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--nyx-accent) 13%,transparent);color:var(--nyx-accent);margin-bottom:var(--nyx-s3)}
-
-  /* ============ EFFECTS GALLERY + CHARTS ============ */
-  .bg-gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--nyx-s4)}
-  .bg-tile{position:relative;min-height:118px;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-lg);display:grid;place-items:center}
-  .bg-tile.nyx-bg-squares::before{opacity:.6}
-  .bg-tile .lbl{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);color:var(--nyx-text-muted);background:var(--nyx-surface);border:1px solid var(--nyx-border);padding:3px 10px;border-radius:var(--nyx-radius-full)}
-  .chart-card{height:100%}
-  .chart-card h3{margin:0}
-
-  /* ============ STATS BAND ============ */
-  .stats-band{position:relative;overflow:hidden;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-xl);background:var(--nyx-surface);padding:var(--nyx-s7) var(--nyx-s5)}
-  .stats{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--nyx-s4)}
-  .stat{text-align:center;padding:var(--nyx-s3) var(--nyx-s4)}
-  .stat + .stat{border-inline-start:1px solid var(--nyx-border)}
-  .stat b{display:block;font-family:var(--nyx-font-display);font-weight:800;font-size:var(--nyx-fs-3xl);line-height:1.05;color:var(--nyx-text)}
-  .stat span{display:block;margin-top:8px;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
-
-  /* ============ COMPARISON ============ */
-  .cmp-wrap{max-width:780px;margin:0 auto}
-  .cmp-table{width:100%}
-  .cmp-table th,.cmp-table td{text-align:center;vertical-align:middle}
-  .cmp-table th:first-child,.cmp-table td:first-child{text-align:start;color:var(--nyx-text)}
-  .cmp-table .cmp-hl{background:color-mix(in srgb,var(--nyx-accent) 10%,transparent)}
-  .cmp-table thead .cmp-hl{color:var(--nyx-text);font-weight:800}
-  .cmp-yes{color:var(--nyx-accent)}
-  .cmp-no{color:var(--nyx-text-muted);opacity:.55}
-
-  /* ============ CLOSING CTA ============ */
-  .cta-band{position:relative;text-align:center;padding:var(--nyx-s9) var(--nyx-s5);border-radius:var(--nyx-radius-xl);border:1px solid var(--nyx-border);background:var(--nyx-surface);overflow:hidden}
-  .cta-band .nyx-btn{border-radius:var(--nyx-radius-full)}
-
-  /* ============ FOOTER ============ */
-  .foot{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:var(--nyx-s5);text-align:start;padding-block:var(--nyx-s7) var(--nyx-s5)}
-  .foot h4{font-size:var(--nyx-fs-xs);text-transform:uppercase;letter-spacing:.1em;color:var(--nyx-text-muted);margin-bottom:var(--nyx-s3);font-family:var(--nyx-font-mono)}
-  .foot a{display:flex;align-items:center;gap:8px;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm);padding:4px 0;transition:color .2s var(--nyx-ease)}
-  .foot a:hover{color:var(--nyx-text)}
-  .foot-brand p{color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm);max-width:32ch;margin-top:var(--nyx-s3)}
-  .foot-bottom{border-top:1px solid var(--nyx-border);padding-block:var(--nyx-s4);text-align:center;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
-
-  /* ============ INTERACTIVE DONUT LEGEND (JS) ============ */
-  .donut-interactive .nyx-legend{cursor:pointer;padding:2px 4px;border-radius:var(--nyx-radius-sm);transition:opacity .2s var(--nyx-ease)}
-  .donut-interactive.dim .nyx-legend:not(.active){opacity:.4}
-  .donut-interactive .nyx-legend:focus-visible{outline:2px solid var(--nyx-accent);outline-offset:2px}
-
-  /* ============ LIVE CUSTOMIZER DOCK (JS) ============ */
-  .nyx-customizer{position:fixed;inset-block-end:20px;inset-inline-end:20px;z-index:150;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-  .cz-fab{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:0;background:var(--nyx-accent);color:#fff;cursor:pointer;box-shadow:var(--nyx-shadow);transition:background .2s var(--nyx-ease)}
-  .cz-fab:hover{background:color-mix(in srgb,var(--nyx-accent) 85%,var(--nyx-text))}
-  .cz-fab .ico{width:24px;height:24px;stroke-width:1.7}
-  .cz-panel{width:250px;background:var(--nyx-surface);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-lg);box-shadow:var(--nyx-shadow-lg);padding:var(--nyx-s4);display:flex;flex-direction:column;gap:var(--nyx-s4);animation:nyx-fade .18s var(--nyx-ease)}
-  .cz-panel[hidden]{display:none}
-  .cz-title{font-weight:700;font-size:var(--nyx-fs-sm);color:var(--nyx-text)}
-  .cz-row{display:flex;align-items:center;justify-content:space-between;gap:var(--nyx-s3)}
-  .cz-lbl{font-size:var(--nyx-fs-sm);color:var(--nyx-text-muted)}
-  .cz-seg{display:inline-flex;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-full);overflow:hidden;background:var(--nyx-surface-2)}
-  .cz-seg button{border:0;background:transparent;color:var(--nyx-text-muted);font:inherit;font-size:var(--nyx-fs-xs);padding:6px 12px;cursor:pointer;transition:background .2s var(--nyx-ease),color .2s var(--nyx-ease)}
-  .cz-seg button.is-on{background:color-mix(in srgb,var(--nyx-accent) 22%,transparent);color:var(--nyx-text)}
-  .cz-swatches{display:inline-flex;gap:8px}
-  .cz-sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--nyx-surface);background:var(--sw);cursor:pointer;box-shadow:0 0 0 1px var(--nyx-border)}
-  .cz-sw:hover{box-shadow:0 0 0 1px var(--nyx-text-muted)}
-  .cz-sw.is-on{box-shadow:0 0 0 2px var(--sw)}
-
-  /* ============ SITE LOOK: solid teal accent, no glows, no gradients ============ */
-  /* The framework default (violet + teal, glows) is unchanged; this page overrides it.
-     "violet" is the customizer key for "no data-accent", so it maps to teal here. */
-  :root:not([data-accent]){--nyx-accent:#0e8f7e;--nyx-accent-2:#14b8a6}
-  :root[data-theme="light"]:not([data-accent]){--nyx-accent:#0f766e;--nyx-accent-2:#14b8a6}
-  :root,:root[data-theme="light"]{--nyx-glow:0 0 0 transparent;--nyx-glow-danger:0 0 0 transparent}
-  .nyx-btn-primary{background:var(--nyx-accent);color:#fff;box-shadow:none}
-  .nyx-btn-primary:hover{background:color-mix(in srgb,var(--nyx-accent) 85%,var(--nyx-text))}
-  .nyx-btn:hover,.nyx-card-interactive:hover{transform:none}
-  .nyx-card-interactive:hover{box-shadow:none}
-  .nyx-card-gradient::before{background:var(--nyx-accent)}
-  .nyx-bar,.nyx-bar.alt{box-shadow:none}
-  .nyx-bar{background:var(--nyx-accent)}
-  .nyx-bar.alt{background:var(--nyx-accent-2)}
-  .nyx-donut-val{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--nyx-text)}
-  .nyx-avatar{background:var(--nyx-surface-2);color:var(--nyx-text)}
-  .lp-hl{color:var(--nyx-accent)}
-  #gh-stars:empty{display:none}
-
-  /* ============ RESPONSIVE ============ */
-  @media(max-width:920px){
-    .app-body{grid-template-columns:1fr}
-    .app-rail{flex-direction:row;border-inline-end:0;border-bottom:1px solid var(--nyx-border);justify-content:center}
-    .app-rail .r-sp{display:none}
-  }
-  @media(max-width:780px){
-    .bg-gallery{grid-template-columns:repeat(2,1fr)}
-    .lp-comp{grid-template-columns:1fr}.hide-sm{display:none}
-    .lp-bento{grid-template-columns:1fr}.b6,.b4,.b3,.b2{grid-column:auto}
-    .app-kpis{grid-template-columns:1fr 1fr}
-    .stats{grid-template-columns:repeat(2,1fr);gap:var(--nyx-s5)}
-    .stat:nth-child(odd){border-inline-start:0}
-    .stat:nth-child(n+3){border-top:1px solid var(--nyx-border);padding-top:var(--nyx-s5)}
-    .foot{grid-template-columns:1fr 1fr;gap:var(--nyx-s4)}.foot-brand{grid-column:1/-1}
-    .nyx-navbar.lp-nav{padding-inline:16px}
-  }
-  @media(max-width:520px){.app-kpis{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stat + .stat{border-inline-start:0}.stat:nth-child(n+2){border-top:1px solid var(--nyx-border);padding-top:var(--nyx-s5)}}
-  @media(max-width:780px){.nyx-customizer{inset-block-end:14px;inset-inline-end:14px}.cz-panel{width:220px}}
-
-</style>
+<link rel="stylesheet" href="assets/site.css" />
+<link rel="stylesheet" href="assets/home.css" />
 </head>
-<body class="nyx nyx-reset">
+<body class="nyx nyx-reset site">
 
 <!-- ===================== ICON SPRITE ===================== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -302,14 +49,10 @@
     <symbol id="i-bidi" viewBox="0 0 24 24"><path d="m7 7-4 4 4 4"/><path d="m17 7 4 4-4 4"/><path d="M3 11h18"/></symbol>
     <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 5V3M20 21v-5M20 8V3"/><path d="M2 14h4M10 9h4M18 16h4"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
-    <symbol id="i-a11y" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.5"/><path d="M4 8h16M12 8v6M12 14l-3 7M12 14l3 7"/></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 2c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Z"/><path d="M19 14c.2 2 1 2.8 3 3-2 .2-2.8 1-3 3-.2-2-1-2.8-3-3 2-.2 2.8-1 3-3Z"/></symbol>
-    <symbol id="i-pill" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5"/><path d="M7 12h4"/></symbol>
     <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></symbol>
     <symbol id="i-form" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="12" height="6" rx="2"/></symbol>
     <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
-    <symbol id="i-overlay" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="7.5" y="7.5" width="9" height="9" rx="1.5"/></symbol>
     <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.5l2 12.5h11l2-9H6"/></symbol>
     <symbol id="i-creditcard" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></symbol>
@@ -318,31 +61,26 @@
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 2.5 2.5 0 0 0 2.5-2.5 2 2 0 0 1 2-2H19a2 2 0 0 0 2-2 9 9 0 0 0-9-9.5Z"/><circle cx="7.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r="1" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6L12 17.8 6.6 19.6l1-6L3.3 9.4l6-.9L12 3Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.53.1.72-.23.72-.51l-.01-1.8c-2.92.64-3.54-1.4-3.54-1.4-.48-1.22-1.17-1.54-1.17-1.54-.95-.65.08-.64.08-.64 1.06.07 1.61 1.09 1.61 1.09.94 1.6 2.46 1.14 3.06.87.1-.68.37-1.14.66-1.4-2.33-.27-4.78-1.17-4.78-5.18 0-1.15.41-2.08 1.08-2.82-.11-.27-.47-1.34.1-2.78 0 0 .88-.28 2.88 1.07a10 10 0 0 1 5.24 0c2-1.35 2.88-1.07 2.88-1.07.57 1.44.21 2.51.1 2.78.68.74 1.08 1.67 1.08 2.82 0 4.02-2.46 4.9-4.8 5.16.38.33.72.97.72 1.96l-.01 2.9c0 .28.19.62.73.51A10.5 10.5 0 0 0 12 1.5Z"/></symbol>
-    <symbol id="b1" viewBox="0 0 24 24"><path d="M12 2 22 20H2L12 2Z"/></symbol>
-    <symbol id="b2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="b3" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="8" y="13" width="8" height="8" rx="1.5"/></symbol>
-    <symbol id="b4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></symbol>
-    <symbol id="b5" viewBox="0 0 24 24"><path d="M4 20 12 4l8 16M7.5 14h9"/></symbol>
-    <symbol id="b6" viewBox="0 0 24 24"><path d="M5 19V9M12 19V4M19 19v-7"/></symbol>
   </defs>
 </svg>
 
 <!-- ===================== NAVBAR ===================== -->
-<nav class="nyx-navbar lp-nav">
-  <div class="nyx-flex nyx-items-center nyx-gap-4">
-    <a class="lp-logo" href="index.html"><img class="lp-wordmark" src="assets/logo-white.png" alt="نيكس" width="82" height="24" /></a>
-    <span class="nyx-badge nyx-badge-info hide-sm lp-ver">v1.1.0</span>
-  </div>
-  <div class="nyx-flex nyx-items-center nyx-gap-4">
-    <div class="lp-links hide-sm">
-      <a href="#features">المزايا</a>
-      <a href="#components">المكوّنات</a>
-      <a href="#effects">التأثيرات</a>
+<nav class="nyx-navbar site-nav lp-nav">
+  <div class="site-nav-start">
+    <a class="site-logo" href="index.html"><img src="assets/logo-white.png" alt="نيكس" width="68" height="20" /></a>
+    <span class="site-ver">v1.1.0</span>
+    <div class="site-links">
+      <a href="docs/docs.ar.html#/introduction">التوثيق</a>
+      <a href="docs/docs.ar.html#/buttons">المكوّنات</a>
+      <a href="docs/docs.ar.html#/theming">السمات</a>
+      <a href="docs/docs.ar.html#/rtl">RTL</a>
+      <a href="reference.html">المرجع</a>
       <div class="nyx-dropdown">
-        <a href="#" data-nyx-toggle="dropdown" aria-haspopup="true" aria-expanded="false">القوالب ▾</a>
+        <a href="#" data-nyx-toggle="dropdown" aria-haspopup="true" aria-expanded="false">القوالب <svg class="ico ico-sm"><use href="#i-chevron"/></svg></a>
         <div class="nyx-dropdown-menu">
           <a class="nyx-dropdown-item" href="examples/dashboard.html"><svg class="ico ico-sm"><use href="#i-dashboard"/></svg> لوحة التحكّم</a>
           <a class="nyx-dropdown-item" href="examples/checkout.html"><svg class="ico ico-sm"><use href="#i-cart"/></svg> الدفع</a>
@@ -351,125 +89,118 @@
           <a class="nyx-dropdown-item" href="examples/article.ar.html"><svg class="ico ico-sm"><use href="#i-form"/></svg> مقال <span class="nyx-badge nyx-badge-info">ثمانية</span></a>
         </div>
       </div>
-      <a href="docs/docs.ar.html">التوثيق</a>
     </div>
-    <button class="nyx-btn nyx-btn-ghost nyx-btn-sm lp-search" data-nyx-toggle="command" aria-label="بحث في الصفحة" title="بحث (⌘K)"><svg class="ico ico-sm"><use href="#i-search"/></svg> <span class="nyx-command hide-sm">⌘ K</span></button>
-    <button class="nyx-btn nyx-btn-icon nyx-btn-ghost lp-theme" onclick="Nyx.toggleTheme()" aria-label="تبديل السمة" title="تبديل السمة">◐</button>
-    <a class="nyx-btn nyx-btn-ghost nyx-btn-sm lp-lang" href="index.html" hreflang="en" aria-label="Switch to English" title="English">English</a>
-    <a class="nyx-btn nyx-btn-glass nyx-btn-sm hide-sm lp-gh" href="https://github.com/fadyehabamer/NYX" target="_blank" rel="noopener"><svg class="ico ico-sm"><use href="#i-github"/></svg> <span class="nyx-badge" id="gh-stars"></span></a>
-    <a class="nyx-btn nyx-btn-primary nyx-btn-sm" href="docs/docs.ar.html">ابدأ الآن</a>
+  </div>
+  <div class="site-nav-end">
+    <button class="site-search" data-nyx-toggle="command" aria-label="بحث في الصفحة" title="بحث (⌘K)"><svg class="ico ico-sm"><use href="#i-search"/></svg><span>بحث…</span><kbd>⌘K</kbd></button>
+    <a class="site-text" href="https://github.com/fadyehabamer/NYX" target="_blank" rel="noopener" aria-label="GitHub"><svg class="ico ico-sm"><use href="#i-github"/></svg><span id="gh-stars"></span></a>
+    <button class="site-icon" onclick="Nyx.toggleTheme()" aria-label="تبديل السمة" title="تبديل السمة"><svg class="ico ico-sm"><use href="#i-contrast"/></svg></button>
+    <a class="site-text" href="index.html" hreflang="en" aria-label="Switch to English">English</a>
   </div>
 </nav>
 
-<div class="nyx-container">
+<main class="frame">
   <!-- ===================== HERO ===================== -->
-  <section class="hero">
-    <span class="lp-eyebrow nyx-anim-up"><span class="dot"></span> أحدث إصدار <span class="tag">v1.1.0</span></span>
-    <h1 class="nyx-bigtype nyx-bigtype-sm nyx-anim-up nyx-anim-delay-1 nyx-text-balance">ابنِ واجهاتك<br>بالعربية والإنجليزية<span class="l2 lp-hl">مع&nbsp;نيكس.</span></h1>
-    <p class="nyx-lead nyx-muted hero-sub nyx-anim-up nyx-anim-delay-2">مجموعة CSS وJavaScript تضمّ أكثر من ١٠٠ مكوّن، مع سمة داكنة وأخرى فاتحة ودعم لاتجاه RTL. غيّر رمزاً واحداً لتعيد تلوين الواجهة كلّها. لا تعتمد النواة على أي مكتبة ولا تحتاج إلى خطوة بناء.</p>
-    <div class="nyx-flex nyx-justify-center nyx-gap-3 nyx-wrap hero-cta nyx-anim-up nyx-anim-delay-3">
-      <a class="nyx-btn nyx-btn-primary nyx-btn-lg" href="docs/docs.ar.html#/installation">ابدأ الآن <svg class="ico ico-sm"><use href="#i-arrow"/></svg></a>
-      <a class="nyx-btn nyx-btn-glass nyx-btn-lg" href="docs/docs.ar.html">تصفّح المكوّنات</a>
-    </div>
-    <div class="nyx-flex nyx-justify-center nyx-anim-up nyx-anim-delay-3">
-      <button class="install-cmd" onclick="navigator.clipboard&&navigator.clipboard.writeText('npm install nyx-css');Nyx.toast('Copied: npm install nyx-css ✓','success')" aria-label="انسخ أمر تثبيت npm">
-        <span class="prompt">$</span><span>npm install nyx-css</span>
-        <span class="cp"><svg class="ico ico-sm"><use href="#i-copy"/></svg></span>
-      </button>
-    </div>
-    <div class="hero-meta nyx-anim-up nyx-anim-delay-4">
-      <span><svg class="ico ico-sm"><use href="#i-check"/></svg> بلا اعتماديات</span>
-      <span><svg class="ico ico-sm"><use href="#i-zap"/></svg> بلا خطوة بناء</span>
-      <span><svg class="ico ico-sm"><use href="#i-bidi"/></svg> دعم RTL وسمة فاتحة</span>
+  <section class="lp hero">
+    <h1><span>واجهات أجمل،</span> <span>في وقت أقل.</span></h1>
+    <div class="hero-row">
+      <p class="hero-sub">نيكس مكتبة CSS وJavaScript تبدأ من اليمين. أكثر من ١٠٠ مكوّن بالعربية والإنجليزية، بسمة داكنة وأخرى فاتحة، بلا اعتماديات وبلا خطوة بناء.</p>
+      <div class="hero-cta">
+        <a class="nyx-btn nyx-btn-primary nyx-btn-lg" href="docs/docs.ar.html#/installation">ابدأ الآن</a>
+        <button class="install-cmd" dir="ltr" data-try="copy" aria-label="انسخ أمر تثبيت npm">
+          <span>npm install nyx-css</span><svg class="ico ico-sm"><use href="#i-copy"/></svg>
+        </button>
+      </div>
     </div>
 
-    <!-- live preview: a real Nyx dashboard, built from the framework itself -->
-    <div class="app-stage nyx-anim-up nyx-anim-delay-4">
-      <div class="app-frame" aria-hidden="true">
-        <div class="app-bar">
-          <span class="app-dots"><i class="r"></i><i class="y"></i><i class="g"></i></span>
-          <span class="app-url"><svg class="ico"><use href="#i-zap"/></svg> app.nyx / نظرة عامة</span>
-          <span class="nyx-command">⌘ K</span>
-        </div>
-        <div class="app-body">
-          <aside class="app-rail">
-            <span class="r-ico on"><svg class="ico ico-sm"><use href="#i-dashboard"/></svg></span>
-            <span class="r-ico"><svg class="ico ico-sm"><use href="#i-table"/></svg></span>
-            <span class="r-ico"><svg class="ico ico-sm"><use href="#i-card"/></svg></span>
-            <span class="r-ico"><svg class="ico ico-sm"><use href="#i-sliders"/></svg></span>
-            <span class="r-sp"></span>
-            <span class="r-ico"><svg class="ico ico-sm"><use href="#i-a11y"/></svg></span>
-          </aside>
-          <div class="app-main">
-            <div class="app-head">
-              <div>
-                <h4 class="nyx-h3">مساء الخير، ليلى</h4>
-                <p class="nyx-caption">أداء مساحة العمل · آخر ٧ أيام</p>
-              </div>
-              <div class="nyx-flex nyx-items-center nyx-gap-3">
-                <!-- decorative preview: inert keeps the radios out of the tab order, pointer and AT -->
-                <span class="nyx-segment" inert>
-                  <label><input type="radio" name="rng"><span>يوم</span></label>
-                  <label><input type="radio" name="rng" checked><span>أسبوع</span></label>
-                  <label><input type="radio" name="rng"><span>شهر</span></label>
-                </span>
-                <span class="nyx-btn nyx-btn-primary nyx-btn-sm">تصدير</span>
-              </div>
+    <!-- live preview: a real Nyx dashboard. The two values in the bar above it change it (home.js) -->
+    <div class="app-stage"><div class="app-win">
+      <div class="turn" role="group" aria-label="غيّر المعاينة">
+        <code dir="ltr"><span class="t">&lt;html</span> <span class="a">dir</span>=<button type="button" data-turn="dir">"ltr"</button> <span class="a">data-theme</span>=<button type="button" data-turn="theme">"dark"</button><span class="t">&gt;</span></code>
+        <span class="turn-hint">اضغط على أيّ قيمة لتغييرها</span>
+      </div>
+      <div class="app-frame" id="hero-app" aria-hidden="true">
+      <div class="app-bar"><span data-flip data-en="Overview" data-ar="نظرة عامة">نظرة عامة</span><span class="nyx-command" data-flip>⌘K</span></div>
+      <div class="app-body">
+        <aside class="app-rail" data-flip>
+          <span class="r-ico on"><svg class="ico ico-sm"><use href="#i-dashboard"/></svg></span>
+          <span class="r-ico"><svg class="ico ico-sm"><use href="#i-table"/></svg></span>
+          <span class="r-ico"><svg class="ico ico-sm"><use href="#i-card"/></svg></span>
+          <span class="r-ico"><svg class="ico ico-sm"><use href="#i-sliders"/></svg></span>
+        </aside>
+        <div class="app-main">
+          <div class="app-head">
+            <div>
+              <span class="nyx-h4" data-flip data-en="Good evening, Layla" data-ar="مساء الخير، ليلى">مساء الخير، ليلى</span>
+              <p class="nyx-caption" data-flip data-en="Workspace performance, last 7 days" data-ar="أداء مساحة العمل، آخر ٧ أيام">أداء مساحة العمل، آخر ٧ أيام</p>
             </div>
-            <div class="app-kpis">
-              <div class="nyx-stat-card">
-                <div class="nyx-stat-top"><span class="nyx-stat-label">الإيراد</span><span class="nyx-stat-delta up">▲ ١٨٪</span></div>
-                <span class="nyx-stat-num">$48.2k</span>
-              </div>
-              <div class="nyx-stat-card">
-                <div class="nyx-stat-top"><span class="nyx-stat-label">المستخدمون النشطون</span><span class="nyx-stat-delta up">▲ ٧٪</span></div>
-                <span class="nyx-stat-num">١٢٬٨٤٠</span>
-              </div>
-              <div class="nyx-stat-card">
-                <div class="nyx-stat-top"><span class="nyx-stat-label">معدّل التسرّب</span><span class="nyx-stat-delta down">▼ ٠٫٤٪</span></div>
-                <span class="nyx-stat-num">١٫٩٪</span>
-              </div>
+            <div class="nyx-flex nyx-items-center nyx-gap-3">
+              <!-- decorative preview: inert keeps the radios out of the tab order, pointer and AT -->
+              <span class="nyx-segment" data-flip inert>
+                <label data-flip><input type="radio" name="rng"><span data-en="Day" data-ar="يوم">يوم</span></label>
+                <label data-flip><input type="radio" name="rng" checked><span data-en="Week" data-ar="أسبوع">أسبوع</span></label>
+                <label data-flip><input type="radio" name="rng"><span data-en="Month" data-ar="شهر">شهر</span></label>
+              </span>
+              <span class="nyx-btn nyx-btn-primary nyx-btn-sm" data-flip data-en="Export" data-ar="تصدير">تصدير</span>
             </div>
-            <div class="app-panel">
-              <div class="nyx-flex nyx-justify-between nyx-items-center"><span class="nyx-h4">المستخدمون النشطون أسبوعياً</span><span class="nyx-badge nyx-badge-success">▲ ١٨٪</span></div>
-              <div class="nyx-chart-bars">
-                <div class="nyx-bar" style="--nyx-bar:42"></div>
-                <div class="nyx-bar" style="--nyx-bar:63"></div>
-                <div class="nyx-bar alt" style="--nyx-bar:55"></div>
-                <div class="nyx-bar" style="--nyx-bar:78"></div>
-                <div class="nyx-bar" style="--nyx-bar:90"></div>
-                <div class="nyx-bar muted" style="--nyx-bar:48"></div>
-                <div class="nyx-bar muted" style="--nyx-bar:58"></div>
-              </div>
+          </div>
+          <div class="app-kpis">
+            <div class="nyx-stat-card" data-flip>
+              <div class="nyx-stat-top"><span class="nyx-stat-label" data-flip data-en="MRR" data-ar="الإيراد">الإيراد</span><span class="nyx-stat-delta up" data-flip data-en="+18%" data-ar="+١٨٪">+١٨٪</span></div>
+              <span class="nyx-stat-num" data-flip>$48.2k</span>
+            </div>
+            <div class="nyx-stat-card" data-flip>
+              <div class="nyx-stat-top"><span class="nyx-stat-label" data-flip data-en="Active users" data-ar="المستخدمون النشطون">المستخدمون النشطون</span><span class="nyx-stat-delta up" data-flip data-en="+7%" data-ar="+٧٪">+٧٪</span></div>
+              <span class="nyx-stat-num" data-flip data-en="12,840" data-ar="١٢٬٨٤٠">١٢٬٨٤٠</span>
+            </div>
+            <div class="nyx-stat-card" data-flip>
+              <div class="nyx-stat-top"><span class="nyx-stat-label" data-flip data-en="Churn" data-ar="معدّل التسرّب">معدّل التسرّب</span><span class="nyx-stat-delta up" data-flip data-en="−0.4%" data-ar="−٠٫٤٪">−٠٫٤٪</span></div>
+              <span class="nyx-stat-num" data-flip data-en="1.9%" data-ar="١٫٩٪">١٫٩٪</span>
+            </div>
+          </div>
+          <div class="app-panel">
+            <div class="nyx-flex nyx-justify-between nyx-items-center"><span class="nyx-h4" data-flip data-en="Weekly active users" data-ar="المستخدمون النشطون أسبوعياً">المستخدمون النشطون أسبوعياً</span><span class="nyx-stat-delta up" data-flip data-en="+18%" data-ar="+١٨٪">+١٨٪</span></div>
+            <div class="nyx-chart-bars">
+              <div class="nyx-bar" data-flip style="--nyx-bar:42"></div>
+              <div class="nyx-bar" data-flip style="--nyx-bar:63"></div>
+              <div class="nyx-bar" data-flip style="--nyx-bar:55"></div>
+              <div class="nyx-bar" data-flip style="--nyx-bar:78"></div>
+              <div class="nyx-bar" data-flip style="--nyx-bar:90"></div>
+              <div class="nyx-bar muted" data-flip style="--nyx-bar:48"></div>
+              <div class="nyx-bar muted" data-flip style="--nyx-bar:58"></div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </div></div>
   </section>
 
-  <hr class="lp-rule" />
+  <!-- ===================== COMPONENT STRIP (scroll-linked, decorative) ===================== -->
+  <section class="lp strip" aria-hidden="true" inert>
+    <div class="strip-row demo"><span class="nyx-btn nyx-btn-primary">حفظ التغييرات</span><span class="nyx-card"><span class="nyx-avatar">LH</span> ليلى حسن</span><span class="nyx-badge nyx-badge-success">مدفوع</span><span class="nyx-toggle"><input type="checkbox" checked tabindex="-1"><span class="nyx-track"></span></span><span class="nyx-command">⌘K</span><span class="nyx-progress"><span style="width:64%"></span></span><span class="nyx-btn nyx-btn-glass">إلغاء</span><span class="nyx-segment"><label><span>يوم</span></label><label><input type="radio" checked tabindex="-1"><span>أسبوع</span></label><label><span>شهر</span></label></span><span class="nyx-prayer next"><span class="name">العصر</span><span class="time">15:34</span></span><span class="nyx-badge nyx-badge-warning">قيد الانتظار</span><span class="nyx-btn nyx-btn-glass">تصدير</span><span class="nyx-card"><span class="nyx-badge-dot">مباشر</span></span></div>
+    <div class="strip-row demo"><span class="nyx-card">الإيراد <b>$48.2k</b></span><span class="nyx-checkbox"><input type="checkbox" checked tabindex="-1"><span class="nyx-box"></span> تذكّرني</span><span class="nyx-btn nyx-btn-glass">دعوة الزملاء</span><span class="nyx-badge">مسودّة</span><span class="nyx-pagination"><button tabindex="-1">1</button><button class="active" tabindex="-1">2</button><button tabindex="-1">3</button></span><span class="nyx-natl-short">RRRD2929</span><span class="nyx-btn nyx-btn-primary">ابدأ الآن</span><span class="nyx-progress"><span style="width:38%"></span></span><span class="nyx-card"><span class="nyx-avatar">OK</span> عمر خالد</span><span class="nyx-toggle"><input type="checkbox" tabindex="-1"><span class="nyx-track"></span></span><span class="nyx-badge nyx-badge-danger">مُسترد</span><span class="nyx-command">esc</span></div>
+  </section>
 
   <!-- ===================== INSTALL ===================== -->
-  <section class="lp" id="install">
-    <div class="nyx-grid nyx-items-center">
-      <div class="nyx-col-5 nyx-stack" data-nyx-reveal>
-        <span class="nyx-overline">التثبيت</span>
-        <h2 class="nyx-h1" style="margin-top:var(--nyx-s2)">أضِفها إلى أيّ صفحة</h2>
+  <section class="lp install" id="install">
+    <div>
+      <h2>أضِفها إلى أيّ صفحة</h2>
         <p class="nyx-muted">ملفّان فقط وبلا خطوة بناء. اربط ملف الأنماط، وأضِف الصنف <span class="nyx-code">nyx</span> إلى عنصر <span class="nyx-code">&lt;body&gt;</span>، ثم أضِف المُشغّل للتبويبات والنوافذ والإشعارات.</p>
-        <ul class="install-pts">
-          <li><svg class="ico ico-sm"><use href="#i-check"/></svg> تعمل مع أيّ إطار عمل، أو من دونه</li>
-          <li><svg class="ico ico-sm"><use href="#i-check"/></svg> أعِد تنسيق كلّ شيء بتجاوز رمزٍ واحد</li>
-          <li><svg class="ico ico-sm"><use href="#i-check"/></svg> دعم RTL والسمة الفاتحة جاهزان في الصندوق</li>
-        </ul>
-        <div class="nyx-flex nyx-gap-3 nyx-wrap" style="margin-top:var(--nyx-s2)">
-          <a class="nyx-btn nyx-btn-secondary" href="docs/docs.ar.html#/installation">اقرأ الدليل</a>
-          <button class="nyx-btn nyx-btn-ghost" data-nyx-copy="#install-code">انسخ المقتطف</button>
-        </div>
+      <ul class="install-pts">
+        <li><svg class="ico ico-sm"><use href="#i-check"/></svg> تعمل مع أيّ إطار عمل، أو من دونه</li>
+        <li><svg class="ico ico-sm"><use href="#i-check"/></svg> أعِد تنسيق كلّ شيء بتجاوز رمزٍ واحد</li>
+        <li><svg class="ico ico-sm"><use href="#i-check"/></svg> دعم RTL والسمة الفاتحة مضمّنان</li>
+      </ul>
+      <div class="install-acts">
+        <a class="nyx-btn nyx-btn-secondary" href="docs/docs.ar.html#/installation">اقرأ الدليل</a>
       </div>
-      <div class="nyx-col-7" data-nyx-reveal>
-        <div class="nyx-code-block" id="install-code"><div class="nyx-code-bar"><span class="nyx-dot r"></span><span class="nyx-dot y"></span><span class="nyx-dot g"></span><span class="nyx-code-name">index.html</span><button class="nyx-code-copy" data-nyx-copy aria-label="انسخ الشيفرة"><svg class="ico ico-sm"><use href="#i-copy"/></svg></button></div>
-        <pre><code><span class="nyx-tok-comment">&lt;!-- 1. the framework --&gt;</span>
+    </div>
+    <div class="install-tabs">
+      <div class="nyx-tabs" data-nyx-tabs dir="ltr"><button class="nyx-tab active" data-nyx-tab="i-html">HTML</button><button class="nyx-tab" data-nyx-tab="i-npm">npm</button><button class="nyx-tab" data-nyx-tab="i-cdn">CDN</button><button class="nyx-tab" data-nyx-tab="i-react">React</button><button class="nyx-tab" data-nyx-tab="i-vue">Vue</button></div>
+      <div class="nyx-tab-panel active" data-nyx-panel="i-html">
+      <div class="nyx-code-block" id="install-code" dir="ltr"><div class="nyx-code-bar"><span class="nyx-code-name">index.html</span><button class="nyx-code-copy" data-nyx-copy aria-label="انسخ الشيفرة"><svg class="ico ico-sm"><use href="#i-copy"/></svg></button></div>
+    <pre><code><span class="nyx-tok-comment">&lt;!-- 1. the framework --&gt;</span>
 <span class="nyx-tok-tag">&lt;link</span> <span class="nyx-tok-attr">rel</span>=<span class="nyx-tok-str">"stylesheet"</span> <span class="nyx-tok-attr">href</span>=<span class="nyx-tok-str">"nyx.css"</span><span class="nyx-tok-tag">&gt;</span>
 
 <span class="nyx-tok-comment">&lt;!-- 2. opt the body in --&gt;</span>
@@ -479,59 +210,120 @@
 <span class="nyx-tok-comment">&lt;!-- 3. the runtime --&gt;</span>
 <span class="nyx-tok-tag">&lt;script</span> <span class="nyx-tok-attr">src</span>=<span class="nyx-tok-str">"nyx.js"</span><span class="nyx-tok-tag">&gt;&lt;/script&gt;</span></code></pre></div>
       </div>
+      <div class="nyx-tab-panel" data-nyx-panel="i-npm">
+      <div class="nyx-code-block" dir="ltr"><div class="nyx-code-bar"><span class="nyx-code-name">main.js</span><button class="nyx-code-copy" data-nyx-copy aria-label="انسخ الشيفرة"><svg class="ico ico-sm"><use href="#i-copy"/></svg></button></div>
+    <pre><code><span class="nyx-tok-comment"># install</span>
+npm install nyx-css
+
+<span class="nyx-tok-comment">// then import it once, in your entry file</span>
+<span class="nyx-tok-tag">import</span> <span class="nyx-tok-str">'nyx-css/nyx.css'</span>;
+<span class="nyx-tok-tag">import</span> <span class="nyx-tok-str">'nyx-css/nyx.js'</span>;</code></pre></div>
+      </div>
+      <div class="nyx-tab-panel" data-nyx-panel="i-cdn">
+      <div class="nyx-code-block" dir="ltr"><div class="nyx-code-bar"><span class="nyx-code-name">index.html</span><button class="nyx-code-copy" data-nyx-copy aria-label="انسخ الشيفرة"><svg class="ico ico-sm"><use href="#i-copy"/></svg></button></div>
+    <pre><code><span class="nyx-tok-tag">&lt;link</span> <span class="nyx-tok-attr">rel</span>=<span class="nyx-tok-str">"stylesheet"</span>
+      <span class="nyx-tok-attr">href</span>=<span class="nyx-tok-str">"https://cdn.jsdelivr.net/npm/nyx-css@1/dist/nyx.min.css"</span><span class="nyx-tok-tag">&gt;</span>
+
+<span class="nyx-tok-tag">&lt;script</span> <span class="nyx-tok-attr">src</span>=<span class="nyx-tok-str">"https://cdn.jsdelivr.net/npm/nyx-css@1/dist/nyx.min.js"</span><span class="nyx-tok-tag">&gt;&lt;/script&gt;</span></code></pre></div>
+      </div>
+      <div class="nyx-tab-panel" data-nyx-panel="i-react">
+      <div class="nyx-code-block" dir="ltr"><div class="nyx-code-bar"><span class="nyx-code-name">Page.jsx</span><button class="nyx-code-copy" data-nyx-copy aria-label="انسخ الشيفرة"><svg class="ico ico-sm"><use href="#i-copy"/></svg></button></div>
+    <pre><code><span class="nyx-tok-tag">import</span> { useEffect } <span class="nyx-tok-tag">from</span> <span class="nyx-tok-str">'react'</span>;
+<span class="nyx-tok-tag">import</span> <span class="nyx-tok-str">'nyx-css/nyx.css'</span>;
+<span class="nyx-tok-tag">import</span> <span class="nyx-tok-str">'nyx-css/nyx.js'</span>;
+
+<span class="nyx-tok-tag">export default function</span> Page() {
+  useEffect(() =&gt; { window.Nyx.init(); }, []);
+  <span class="nyx-tok-tag">return</span> <span class="nyx-tok-tag">&lt;button</span> <span class="nyx-tok-attr">className</span>=<span class="nyx-tok-str">"nyx-btn nyx-btn-primary"</span><span class="nyx-tok-tag">&gt;</span>Hello<span class="nyx-tok-tag">&lt;/button&gt;</span>;
+}</code></pre></div>
+      </div>
+      <div class="nyx-tab-panel" data-nyx-panel="i-vue">
+      <div class="nyx-code-block" dir="ltr"><div class="nyx-code-bar"><span class="nyx-code-name">Page.vue</span><button class="nyx-code-copy" data-nyx-copy aria-label="انسخ الشيفرة"><svg class="ico ico-sm"><use href="#i-copy"/></svg></button></div>
+    <pre><code><span class="nyx-tok-tag">&lt;script</span> <span class="nyx-tok-attr">setup</span><span class="nyx-tok-tag">&gt;</span>
+<span class="nyx-tok-tag">import</span> { onMounted } <span class="nyx-tok-tag">from</span> <span class="nyx-tok-str">'vue'</span>;
+<span class="nyx-tok-tag">import</span> <span class="nyx-tok-str">'nyx-css/nyx.css'</span>;
+<span class="nyx-tok-tag">import</span> <span class="nyx-tok-str">'nyx-css/nyx.js'</span>;
+
+onMounted(() =&gt; window.Nyx.init());
+<span class="nyx-tok-tag">&lt;/script&gt;</span>
+
+<span class="nyx-tok-tag">&lt;template&gt;</span>
+  <span class="nyx-tok-tag">&lt;button</span> <span class="nyx-tok-attr">class</span>=<span class="nyx-tok-str">"nyx-btn nyx-btn-primary"</span><span class="nyx-tok-tag">&gt;</span>Hello<span class="nyx-tok-tag">&lt;/button&gt;</span>
+<span class="nyx-tok-tag">&lt;/template&gt;</span></code></pre></div>
+      </div>
     </div>
   </section>
 
-  <!-- ===================== FEATURES (BENTO) ===================== -->
-  <section class="lp" id="features">
-    <div class="lp-head">
-      <span class="nyx-overline">المزايا</span>
-      <h2 class="nyx-h1 nyx-text-balance">ماذا تتضمّن</h2>
-      <p class="nyx-muted">إعدادات افتراضية مدروسة، ونظام رموز تعيد تنسيقه بسطر واحد، وسلوكيات لا تحتاج كتابة جافاسكربت.</p>
-    </div>
-    <div class="lp-bento">
-      <div class="lp-cell b4" data-nyx-reveal>
-        <span class="feat-tile v"><svg class="ico"><use href="#i-layers"/></svg></span>
-        <h3 class="nyx-h3">أسطح متدرّجة</h3>
-        <p class="nyx-muted">ثلاثة مستويات للأسطح، مع رموز للحدود والظلال، تُبقي التخطيطات الداكنة واضحة. وأدوات الزجاج والتوهّج متاحة إن احتجت إليها.</p>
-        <div class="depth-viz" aria-hidden="true"><span class="pane p-a"></span><span class="pane p-b"></span><span class="pane p-c"></span></div>
+  <!-- ===================== STORY (pinned, scroll-driven) ===================== -->
+  <section class="lp story" id="story">
+    <div class="story-pin">
+      <div>
+        <h2 class="lp-h">اقلب الاتجاه بسمة واحدة</h2>
+        <ol class="story-steps">
+          <li><button class="story-step on"><b>اكتب الترميز مرّة واحدة</b><span><i>ابنِ الشاشة بالإنجليزية من اليسار إلى اليمين، من دون ملف أنماط عربي منفصل تتابعه.</i></span></button></li>
+          <li><button class="story-step"><b>اضبط dir على rtl</b><span><i>ينتقل كلّ جزء إلى مكانه المقابل، ويحلّ الخط العربي محلّ اللاتيني.</i></span></button></li>
+          <li><button class="story-step"><b>بدّل السمة</b><span><i>السمتان الداكنة والفاتحة من الرموز نفسها، ولا يتغيّر شيء آخر.</i></span></button></li>
+          <li><button class="story-step"><b>غيّر اللون المميّز</b><span><i>تجاوز رمزاً واحداً فيتبعه الزرّ وشريط التقدّم.</i></span></button></li>
+        </ol>
       </div>
-      <div class="lp-cell b2" data-nyx-reveal>
-        <span class="feat-tile v"><svg class="ico"><use href="#i-contrast"/></svg></span>
-        <h3 class="nyx-h3">أعِد التنسيق بسطر</h3>
-        <p class="nyx-muted">تجاوز رمزاً واحداً <span class="nyx-code">--nyx-*</span> لإعادة تلوين الواجهة بالكامل.</p>
-        <div class="tok-line feat-mini"><span><span class="k">--nyx-accent</span>:</span><span class="v">#0e8f7e</span></div>
-        <div class="sw-row"><i style="--c:#0e8f7e"></i><i style="--c:#10b981"></i><i style="--c:#f59e0b"></i><i style="--c:#f43f6b"></i></div>
-      </div>
-      <div class="lp-cell b2" data-nyx-reveal>
-        <span class="feat-tile t"><svg class="ico"><use href="#i-zap"/></svg></span>
-        <h3 class="nyx-h3">بلا اعتماديات</h3>
-        <p class="nyx-muted">مُشغّل جافاسكربت صغير. بلا خطوة بناء وبلا ارتباط بإطار.</p>
-        <span class="cell-num" style="display:block;margin-top:var(--nyx-s4)">0</span>
-      </div>
-      <div class="lp-cell b2" data-nyx-reveal>
-        <span class="feat-tile t"><svg class="ico"><use href="#i-bidi"/></svg></span>
-        <h3 class="nyx-h3">دعم RTL كامل</h3>
-        <p class="nyx-muted">خصائص CSS المنطقية تعكس كلّ مكوّن تلقائياً.</p>
-        <div class="bidi-demo feat-mini">
-          <div class="row"><svg class="ico ico-sm"><use href="#i-layers"/></svg> لوحة التحكّم <span class="nyx-badge nyx-badge-info" style="margin-inline-start:auto">LTR</span></div>
-          <div class="row" dir="rtl"><svg class="ico ico-sm"><use href="#i-layers"/></svg> لوحة التحكّم <span class="nyx-badge nyx-badge-info" style="margin-inline-start:auto">RTL</span></div>
-        </div>
-      </div>
-      <div class="lp-cell b2" data-nyx-reveal>
-        <span class="feat-tile a"><svg class="ico"><use href="#i-sliders"/></svg></span>
-        <h3 class="nyx-h3">جافاسكربت تعريفي</h3>
-        <p class="nyx-muted">اربط النوافذ والتبويبات والأدراج بسمات HTML، من دون كتابة أي JavaScript.</p>
-        <div class="code-chip feat-mini" dir="ltr"><span class="t">&lt;dialog</span> <span class="a">data-nyx-modal</span><span class="t">&gt;</span></div>
-      </div>
-      <div class="lp-cell b6" data-nyx-reveal>
-        <div class="nyx-flex nyx-items-center nyx-gap-3">
-          <span class="feat-tile a"><svg class="ico"><use href="#i-phone"/></svg></span>
-          <div>
-            <h3 class="nyx-h3">متجاوبة ومتاحة للجميع افتراضياً</h3>
-            <p class="nyx-muted" style="margin-top:6px">تتكيّف التخطيطات من الهاتف إلى الحاسوب، وتأتي المكوّنات بحالات تركيز وسمات ARIA ودعم للوحة المفاتيح.</p>
+      <div class="story-side">
+        <div class="story-code" dir="ltr" aria-hidden="true"><div data-row="0"><span class="t">&lt;html</span></div><div data-row="1">  <span class="a">dir</span>=<span class="s">"<span data-v="dir">ltr</span>"</span></div><div data-row="2">  <span class="a">data-theme</span>=<span class="s">"<span data-v="theme">dark</span>"</span></div><div data-row="3">  <span class="a">style</span>=<span class="s">"--nyx-accent: <span data-v="accent">#0b8577</span>"</span><span class="t">&gt;</span></div></div>
+        <div class="story-stage demo scope-dark" id="story-stage" dir="ltr">
+          <div class="story-card">
+            <div class="story-row">
+              <div class="story-who" data-flip><span class="nyx-avatar">L</span><div><b data-en="Layla Hassan" data-ar="ليلى حسن">ليلى حسن</b><small data-en="Order 10482" data-ar="الطلب ١٠٤٨٢">Order 10482</small></div></div>
+              <span class="nyx-badge nyx-badge-success" data-flip="end" data-en="Paid" data-ar="مدفوع">مدفوع</span>
+            </div>
+            <div>
+              <div class="story-row story-meta" style="margin-bottom:10px"><span data-flip data-en="Out for delivery" data-ar="في الطريق إليك">Out for delivery</span><span data-flip="end" data-en="64%" data-ar="٦٤٪">64%</span></div>
+              <div class="nyx-progress"><span style="width:64%" data-flip></span></div>
+            </div>
+            <div class="story-row" style="justify-content:flex-start"><button class="nyx-btn nyx-btn-primary" data-flip type="button" data-en="Track order" data-ar="تتبّع الطلب">Track order</button><button class="nyx-btn nyx-btn-glass" data-flip type="button" data-en="Get help" data-ar="المساعدة">Get help</button></div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURES ===================== -->
+  <section class="lp" id="features">
+    <header class="lp-head">
+      <h2>ماذا تتضمّن</h2>
+      <p>إعدادات افتراضية مدروسة، ونظام رموز تعيد تنسيقه بسطر واحد، وسلوكيات تربطها بسمات HTML.</p>
+    </header>
+    <div class="lines lp-bento">
+      <div class="lp-cell b4">
+        <h3>أسطح متدرّجة</h3>
+        <p>ثلاثة مستويات للأسطح، مع رموز للحدود والظلال، تُبقي التخطيطات الداكنة واضحة. وأدوات الزجاج والتوهّج متاحة إن احتجت إليها.</p>
+        <div class="cell-demo" aria-hidden="true"><div class="levels" dir="ltr"><span style="background:var(--nyx-bg)">--nyx-bg</span><span style="background:var(--nyx-surface)">--nyx-surface</span><span style="background:var(--nyx-surface-2)">--nyx-surface-2</span></div></div>
+      </div>
+      <div class="lp-cell b2">
+        <h3>أعِد التنسيق بسطر</h3>
+        <p>تجاوز رمزاً واحداً <span class="nyx-code">--nyx-*</span> لإعادة تلوين الواجهة بالكامل.</p>
+        <div class="cell-demo"><div class="mono-box" dir="ltr"><span class="k">--nyx-accent</span>: #0b8577;</div>
+        <div class="sw-row" aria-hidden="true"><i style="--c:#0b8577"></i><i style="--c:#10b981"></i><i style="--c:#f59e0b"></i><i style="--c:#f43f6b"></i></div></div>
+      </div>
+      <div class="lp-cell b2">
+        <h3>بلا اعتماديات</h3>
+        <p>مُشغّل جافاسكربت صغير، ولا يُثبَّت معه أيّ شيء آخر.</p>
+        <div class="cell-demo"><div class="mono-box" dir="ltr"><span class="k">"dependencies"</span>: {}</div></div>
+      </div>
+      <div class="lp-cell b2">
+        <h3>دعم RTL كامل</h3>
+        <p>خصائص CSS المنطقية تعكس كلّ مكوّن تلقائياً.</p>
+        <div class="cell-demo bidi-demo">
+          <div class="row" dir="ltr"><svg class="ico ico-sm"><use href="#i-dashboard"/></svg> <bdi>نظرة عامة</bdi> <span class="nyx-badge">LTR</span></div>
+          <div class="row" dir="rtl"><svg class="ico ico-sm"><use href="#i-dashboard"/></svg> <bdi>نظرة عامة</bdi> <span class="nyx-badge">RTL</span></div>
+        </div>
+      </div>
+      <div class="lp-cell b2">
+        <h3>جافاسكربت تعريفي</h3>
+        <p>اربط النوافذ والتبويبات والأدراج بسمات HTML، من دون كتابة أي JavaScript.</p>
+        <div class="cell-demo"><div class="mono-box" dir="ltr"><span class="t">&lt;button</span> <span class="k">data-nyx-toggle</span>=<span class="s">"modal"</span><span class="t">&gt;</span></div></div>
+      </div>
+      <div class="lp-cell b6">
+        <h3>متجاوبة ومتاحة للجميع افتراضياً</h3>
+        <p>تتكيّف التخطيطات من الهاتف إلى الحاسوب، وتأتي المكوّنات بحالات تركيز وسمات ARIA ودعم للوحة المفاتيح.</p>
         <div class="ra-grid">
           <div class="ra-devices" aria-hidden="true">
             <div class="ra-dev desk"><span class="ra-screen"><span class="bar"></span><span class="rows"><i></i><i></i><i></i><i></i><i></i><i></i></span></span><span class="ra-w">1440px</span></div>
@@ -550,92 +342,123 @@
     </div>
   </section>
 
+  <!-- ===================== TRY IT ===================== -->
+  <section class="lp" id="try">
+    <header class="lp-head">
+      <h2>جرّب الأزرار</h2>
+      <p>تعمل هذه الأزرار بالمُشغّل الحقيقي في هذه الصفحة، والشيفرة بجانب كلّ منها هي كلّ ما تحتاجه.</p>
+    </header>
+    <div class="lines">
+      <div class="try-row"><div><h3>نافذة منبثقة</h3><p>يبقى التركيز داخلها، ويغلقها مفتاح Esc.</p></div><code dir="ltr">data-nyx-toggle="modal" data-nyx-target="#invite"</code><button class="nyx-btn nyx-btn-secondary" data-nyx-toggle="modal" data-nyx-target="#homeModal">افتح النافذة</button></div>
+      <div class="try-row"><div><h3>درج جانبي</h3><p>ينزلق من جهة نهاية السطر، فينعكس في RTL.</p></div><code dir="ltr">data-nyx-toggle="drawer" data-nyx-target="#cart"</code><button class="nyx-btn nyx-btn-secondary" data-nyx-toggle="drawer" data-nyx-target="#homeDrawer">افتح الدرج</button></div>
+      <div class="try-row"><div><h3>إشعار</h3><p>تعلنه قارئات الشاشة ثم يختفي وحده.</p></div><code dir="ltr">Nyx.toast('Changes saved', 'success')</code><button class="nyx-btn nyx-btn-secondary" data-try="toast">أظهر الإشعار</button></div>
+      <div class="try-row"><div><h3>تأكيد</h3><p>يعيد Promise، فيمكنك انتظار الإجابة.</p></div><code dir="ltr">await Nyx.confirm('Delete this file?')</code><button class="nyx-btn nyx-btn-secondary" data-try="confirm">اطلب التأكيد</button></div>
+      <div class="try-row"><div><h3>لوحة الأوامر</h3><p>تُفتح أيضاً بـ ⌘K أو Ctrl K.</p></div><code dir="ltr">data-nyx-toggle="command"</code><button class="nyx-btn nyx-btn-secondary" data-nyx-toggle="command">افتح اللوحة</button></div>
+    </div>
+  </section>
+
   <!-- ===================== COMPONENTS PREVIEW ===================== -->
   <section class="lp" id="components">
-    <div class="lp-head">
-      <span class="nyx-overline">أكثر من ١٠٠ مكوّناً</span>
-      <h2 class="nyx-h1 nyx-text-balance">تصفّح حسب الفئة</h2>
-      <p class="nyx-muted">لكلّ مكوّن صفحته الخاصّة مع الاستخدام وأمثلة حيّة ومرجع للأصناف. ابدأ من هنا:</p>
+    <header class="lp-head">
+      <h2>تصفّح حسب الفئة</h2>
+      <p>لكلّ مكوّن صفحته الخاصّة مع الاستخدام وأمثلة حيّة ومرجع للأصناف.</p>
+    </header>
+    <div class="lines lp-comp">
+      <a href="docs/docs.ar.html#/buttons"><h3>الأزرار <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></h3><p>ستة أنماط، مع حالات تحميل وأزرار أيقونات.</p><div class="demo"><span class="nyx-btn nyx-btn-primary nyx-btn-sm">أساسي</span><span class="nyx-btn nyx-btn-glass nyx-btn-sm">ثانوي</span></div></a>
+      <a href="docs/docs.ar.html#/cards"><h3>البطاقات <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></h3><p>زجاجية، ومتدرّجة، وإحصائية.</p><div class="demo"><span class="mini-card"><span>الإيراد</span><b>$48.2k</b></span></div></a>
+      <a href="docs/docs.ar.html#/inputs"><h3>النماذج <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></h3><p>حقول وقوائم ومفاتيح وبحث.</p><div class="demo"><label class="nyx-toggle" inert><input type="checkbox" checked><span class="nyx-track"></span></label><label class="nyx-checkbox" inert><input type="checkbox" checked><span class="nyx-box"></span></label><label class="nyx-radio" inert><input type="radio" checked><span class="nyx-box"></span></label></div></a>
+      <a href="docs/docs.ar.html#/tables"><h3>الجداول والبيانات <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></h3><p>جداول قابلة للفرز وصفوف مؤشّرات.</p><div class="demo"><span class="nyx-badge nyx-badge-success">مدفوع</span><span class="nyx-badge nyx-badge-warning">قيد الانتظار</span><span class="nyx-badge">مسودّة</span></div></a>
+      <a href="docs/docs.ar.html#/modal"><h3>التراكبات <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></h3><p>نوافذ وأدراج وتلميحات ومنبثقات.</p><div class="demo"><span class="nyx-command">⌘K</span><span class="nyx-command">esc</span></div></a>
+      <a href="docs/docs.ar.html#/spotlight"><h3>عناصر مميّزة <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></h3><p>الخط الكبير، الحركات، الخط الزمني والمزيد.</p><div class="demo"><span class="nyx-avatar">N</span><span class="nyx-badge-dot">مباشر</span></div></a>
     </div>
-    <div class="lp-comp">
-      <a href="docs/docs.ar.html#/buttons"><div class="nyx-card nyx-card-interactive"><span class="comp-ico"><svg class="ico"><use href="#i-pill"/></svg></span><h3 class="nyx-h4">الأزرار</h3><p class="nyx-caption">ستة أنماط، وتوهّج، وحالات تحميل.</p><div class="nyx-flex nyx-gap-2 nyx-wrap" style="margin-top:var(--nyx-s3)"><span class="nyx-btn nyx-btn-primary nyx-btn-sm">أساسي</span><span class="nyx-btn nyx-btn-glow nyx-btn-sm">توهّج</span></div></div></a>
-      <a href="docs/docs.ar.html#/cards"><div class="nyx-card nyx-card-interactive"><span class="comp-ico"><svg class="ico"><use href="#i-card"/></svg></span><h3 class="nyx-h4">البطاقات</h3><p class="nyx-caption">زجاجية، ومتدرّجة، وإحصائية.</p><div class="nyx-card-gradient" style="margin-top:var(--nyx-s3);padding:var(--nyx-s3)"><span class="nyx-caption">بطاقة متدرّجة</span></div></div></a>
-      <a href="docs/docs.ar.html#/inputs"><div class="nyx-card nyx-card-interactive"><span class="comp-ico"><svg class="ico"><use href="#i-form"/></svg></span><h3 class="nyx-h4">النماذج</h3><p class="nyx-caption">حقول وقوائم ومفاتيح وبحث.</p><div style="margin-top:var(--nyx-s3)"><label class="nyx-toggle" inert><input type="checkbox" checked><span class="nyx-track"></span></label></div></div></a>
-      <a href="docs/docs.ar.html#/tables"><div class="nyx-card nyx-card-interactive"><span class="comp-ico"><svg class="ico"><use href="#i-table"/></svg></span><h3 class="nyx-h4">الجداول والبيانات</h3><p class="nyx-caption">جداول قابلة للفرز وصفوف مؤشّرات.</p><div class="nyx-flex nyx-gap-2 nyx-wrap" style="margin-top:var(--nyx-s3)"><span class="nyx-badge nyx-badge-success">▲ ١٢٪</span><span class="nyx-badge">الإيراد</span></div></div></a>
-      <a href="docs/docs.ar.html#/modal"><div class="nyx-card nyx-card-interactive"><span class="comp-ico"><svg class="ico"><use href="#i-overlay"/></svg></span><h3 class="nyx-h4">التراكبات</h3><p class="nyx-caption">نوافذ وأدراج وتلميحات ومنبثقات.</p><div class="nyx-flex nyx-gap-2 nyx-wrap" style="margin-top:var(--nyx-s3)"><span class="nyx-command">⌘ K</span><span class="nyx-badge nyx-badge-info">esc</span></div></div></a>
-      <a href="docs/docs.ar.html#/spotlight"><div class="nyx-card nyx-card-interactive"><span class="comp-ico"><svg class="ico"><use href="#i-sparkles"/></svg></span><h3 class="nyx-h4">عناصر مميّزة</h3><p class="nyx-caption">الخط الكبير، الحركات، الخط الزمني والمزيد.</p><div class="nyx-flex nyx-gap-2 nyx-items-center" style="margin-top:var(--nyx-s3)"><span class="nyx-avatar" style="width:28px;height:28px;font-size:11px">N</span><span class="nyx-badge-dot">مباشر</span></div></div></a>
-    </div>
-    <div class="nyx-flex nyx-justify-center" style="margin-top:var(--nyx-s6)">
-      <a class="nyx-btn nyx-btn-secondary nyx-btn-lg" href="docs/docs.ar.html">افتح التوثيق الكامل <svg class="ico ico-sm"><use href="#i-arrow"/></svg></a>
+    <div class="lp-more"><a href="docs/docs.ar.html">افتح التوثيق الكامل <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></a></div>
+  </section>
+
+  <!-- ===================== REGIONAL ===================== -->
+  <section class="lp" id="regional">
+    <header class="lp-head">
+      <h2>مكوّنات تتركها لك الأطر الأخرى</h2>
+      <p>مواقيت الصلاة والتاريخ الهجري والزكاة والهوية الوطنية وحقول الهاتف المحلية جزء من الإطار. كلّها تعمل هنا، فجرّب الكتابة فيها.</p>
+    </header>
+    <div class="lines regional">
+      <div class="lp-cell b4"><h3><a href="docs/docs.ar.html#/prayer-times">مواقيت الصلاة <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></a></h3><p>يميّز الصلاة القادمة حسب ساعة الجهاز.</p><div class="cell-demo"><div class="nyx-prayer-times" data-nyx-prayers><div class="nyx-prayer" data-time="04:38"><span class="name">الفجر</span><span class="time">04:38</span></div><div class="nyx-prayer" data-time="12:09"><span class="name">الظهر</span><span class="time">12:09</span></div><div class="nyx-prayer" data-time="15:34"><span class="name">العصر</span><span class="time">15:34</span></div><div class="nyx-prayer" data-time="18:42"><span class="name">المغرب</span><span class="time">18:42</span></div><div class="nyx-prayer" data-time="20:12"><span class="name">العشاء</span><span class="time">20:12</span></div></div><p class="cell-note">مواقيت للعرض. مرّر مواقيت كلّ مدينة بنفسك.</p></div></div>
+      <div class="lp-cell b2"><h3><a href="docs/docs.ar.html#/hijri-convert">التاريخ الهجري <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></a></h3><p>تاريخ اليوم بتقويم أم القرى، محوّلاً داخل المتصفّح.</p><div class="cell-demo"><span class="hijri-now" lang="ar" dir="rtl" data-nyx-hijri-today data-nyx-numerals="arab"></span></div></div>
+      <div class="lp-cell b2"><h3><a href="docs/docs.ar.html#/zakat">حاسبة الزكاة <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></a></h3><p>تحسب ٢٫٥٪ أثناء الكتابة.</p><div class="cell-demo"><div class="nyx-zakat"><div class="nyx-input-group"><span class="nyx-addon">ر.س</span><input class="nyx-input nyx-zakat-amount" type="text" inputmode="decimal" value="100000" aria-label="المال الخاضع للزكاة"></div><div class="nyx-zakat-out"><span class="nyx-muted">الزكاة المستحقّة</span><b><span class="nyx-zakat-result">2,500</span> ر.س</b></div></div></div></div>
+      <div class="lp-cell b2"><h3><a href="docs/docs.ar.html#/id-input">الهوية الوطنية <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></a></h3><p>يتحقّق من رقم التدقيق السعودي ويميّز المواطن من المقيم.</p><div class="cell-demo"><div class="nyx-id-input"><input inputmode="numeric" maxlength="10" value="2000000007" aria-label="رقم الهوية أو الإقامة"><span class="nyx-id-type"></span></div></div></div>
+      <div class="lp-cell b2"><h3><a href="docs/docs.ar.html#/phone">حقل الهاتف <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></a></h3><p>مفاتيح اتصال الخليج ومصر في حقل واحد.</p><div class="cell-demo"><div class="nyx-phone" dir="ltr"><select aria-label="مفتاح الدولة"><option>SA +966</option><option>AE +971</option><option>EG +20</option><option>KW +965</option><option>QA +974</option><option>BH +973</option><option>OM +968</option></select><input type="tel" placeholder="5X XXX XXXX" aria-label="رقم الهاتف"></div></div></div>
     </div>
   </section>
 
-  <!-- ===================== EFFECTS / DATA SHOWCASE ===================== -->
+  <!-- ===================== BACKGROUNDS + CHARTS ===================== -->
   <section class="lp" id="effects">
-    <div class="lp-head">
-      <span class="nyx-overline">جديد في v1.0</span>
-      <h2 class="nyx-h1 nyx-text-balance">خلفيات ومخططات وكتل شيفرة</h2>
-      <p class="nyx-muted">أنماط خلفية، ومخططات بـ CSS فقط، وكتلة شيفرة بزرّ نسخ. كلّها تتبع لون التمييز، وتعمل باتجاه RTL، وتحترم إعداد تقليل الحركة.</p>
+    <header class="lp-head">
+      <h2>خلفيات ومخططات</h2>
+      <p>أنماط خلفية ومخططات بـ CSS فقط. كلّها تتبع اللون المميّز، وتعمل في اتجاه RTL، وتحترم تفضيل تقليل الحركة.</p>
+    </header>
+    <div class="lines bg-gallery" dir="ltr">
+      <div class="nyx-bg-grid bg-tile"><span class="lbl">nyx-bg-grid</span></div>
+      <div class="nyx-bg-dots bg-tile"><span class="lbl">nyx-bg-dots</span></div>
+      <div class="nyx-bg-squares bg-tile" style="--nyx-bg-cell:30px"><span class="lbl">nyx-bg-squares</span></div>
+      <div class="nyx-bg-stars bg-tile"><span class="lbl">nyx-bg-stars</span></div>
     </div>
-
-    <div class="bg-gallery" data-nyx-reveal>
-      <div class="nyx-bg-grid bg-tile"><span class="lbl">grid</span></div>
-      <div class="nyx-bg-dots bg-tile"><span class="lbl">dots</span></div>
-      <div class="nyx-bg-squares bg-tile" style="--nyx-bg-cell:30px"><span class="lbl">squares · مرّر</span></div>
-      <div class="nyx-bg-stars bg-tile"><span class="lbl">stars</span></div>
-    </div>
-
-    <div class="nyx-grid" style="margin-top:var(--nyx-s4)">
-      <div class="nyx-col-7" data-nyx-reveal>
-        <div class="nyx-card chart-card">
-          <div class="nyx-flex nyx-justify-between nyx-items-center"><h3 class="nyx-h4">المستخدمون النشطون أسبوعياً</h3><span class="nyx-badge nyx-badge-success">▲ ١٨٪</span></div>
-          <div class="nyx-chart-bars" style="--nyx-chart-h:150px;margin-top:var(--nyx-s5)">
-            <div class="nyx-bar" style="--nyx-bar:42" data-label="Mon" data-val="42"></div>
-            <div class="nyx-bar" style="--nyx-bar:63" data-label="Tue" data-val="63"></div>
-            <div class="nyx-bar alt" style="--nyx-bar:55" data-label="Wed" data-val="55"></div>
-            <div class="nyx-bar" style="--nyx-bar:78" data-label="Thu" data-val="78"></div>
-            <div class="nyx-bar" style="--nyx-bar:90" data-label="Fri" data-val="90"></div>
-            <div class="nyx-bar muted" style="--nyx-bar:48" data-label="Sat" data-val="48"></div>
-            <div class="nyx-bar muted" style="--nyx-bar:51" data-label="Sun" data-val="51"></div>
-          </div>
+    <div class="lines chart-row">
+      <div class="chart-cell">
+        <h3>المستخدمون النشطون أسبوعياً</h3>
+        <div class="nyx-chart-bars">
+          <div class="nyx-bar" style="--nyx-bar:42" data-label="Mon" data-val="42"></div>
+          <div class="nyx-bar" style="--nyx-bar:63" data-label="Tue" data-val="63"></div>
+          <div class="nyx-bar" style="--nyx-bar:55" data-label="Wed" data-val="55"></div>
+          <div class="nyx-bar" style="--nyx-bar:78" data-label="Thu" data-val="78"></div>
+          <div class="nyx-bar" style="--nyx-bar:90" data-label="Fri" data-val="90"></div>
+          <div class="nyx-bar muted" style="--nyx-bar:48" data-label="Sat" data-val="48"></div>
+          <div class="nyx-bar muted" style="--nyx-bar:51" data-label="Sun" data-val="51"></div>
         </div>
       </div>
-      <div class="nyx-col-5" data-nyx-reveal>
-        <div class="nyx-card chart-card">
-          <h3 class="nyx-h4">مصادر الزيارات</h3>
-          <div class="nyx-flex nyx-gap-5 nyx-items-center donut-interactive" style="margin-top:var(--nyx-s5)">
-            <div class="nyx-donut"><div class="nyx-chart-donut" style="background:conic-gradient(var(--nyx-accent) 0 62%,var(--nyx-accent-2) 62% 84%,var(--nyx-surface-2) 84%)"></div><span class="nyx-donut-val" data-default="62%">٦٢٪</span></div>
-            <div class="nyx-chart-legend" style="flex-direction:column;align-items:flex-start;gap:var(--nyx-s2)">
-              <span class="nyx-legend" tabindex="0" data-val="62%" data-lbl="Direct">مباشر · ٦٢٪</span>
-              <span class="nyx-legend" tabindex="0" data-val="22%" data-lbl="Referral" style="--nyx-legend-c:var(--nyx-accent-2)">إحالة · ٢٢٪</span>
-              <span class="nyx-legend" tabindex="0" data-val="16%" data-lbl="Other" style="--nyx-legend-c:var(--nyx-surface-2)">أخرى · ١٦٪</span>
-            </div>
+      <div class="chart-cell">
+        <h3>مصادر الزيارات</h3>
+        <div class="donut-interactive">
+          <div class="nyx-donut"><div class="nyx-chart-donut donut-fill"></div><span class="nyx-donut-val" data-default="62%">٦٢٪</span></div>
+          <div class="nyx-chart-legend">
+            <span class="nyx-legend" tabindex="0" data-val="62%" data-lbl="Direct">مباشر ٦٢٪</span>
+            <span class="nyx-legend" tabindex="0" data-val="22%" data-lbl="Referral" style="--nyx-legend-c:color-mix(in srgb,var(--nyx-accent) 50%,var(--nyx-bg))">إحالة ٢٢٪</span>
+            <span class="nyx-legend" tabindex="0" data-val="16%" data-lbl="Other" style="--nyx-legend-c:var(--nyx-surface-2)">أخرى ١٦٪</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===================== STATS BAND ===================== -->
+  <!-- ===================== STATS ===================== -->
   <section class="lp" id="stats">
-    <div class="stats-band" data-nyx-reveal>
-      <div class="stats">
-        <div class="stat"><b class="count" data-to="140" data-suffix="+">+140</b><span>صفحة موثّقة</span></div>
-        <div class="stat"><b class="count" data-to="100" data-suffix="+">+100</b><span>مكوّناً</span></div>
-        <div class="stat"><b class="count" data-to="0">0</b><span>اعتماديات</span></div>
-        <div class="stat"><b class="count" data-to="2">2</b><span>سمتان · RTL كامل</span></div>
-      </div>
+    <div class="lines stats">
+      <div class="stat"><b class="count" data-to="140" data-suffix="+">+140</b><span>صفحة موثّقة</span></div>
+      <div class="stat"><b class="count" data-to="100" data-suffix="+">+100</b><span>مكوّناً</span></div>
+      <div class="stat"><b class="count" data-to="0">0</b><span>اعتماديات</span></div>
+      <div class="stat"><b class="count" data-to="2">2</b><span>سمتان، كلتاهما بدعم RTL كامل</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== TEMPLATES ===================== -->
+  <section class="lp" id="templates">
+    <header class="lp-head">
+      <h2>ابدأ من صفحة كاملة</h2>
+      <p>كلّ قالب ملف HTML واحد. افتحه واعرض مصدره وانسخه.</p>
+    </header>
+    <div class="lines tpls">
+      <a href="examples/dashboard.html"><div class="wire dash" aria-hidden="true"><i class="a"></i><i class="b"></i><i></i><i class="hl"></i><i></i><i class="c"></i></div><h3>لوحة التحكّم</h3><p>سبع شاشات بجداول ومخططات وتقويم.</p></a>
+      <a href="examples/checkout.html"><div class="wire check" aria-hidden="true"><i class="a"></i><i></i><i class="b hl"></i><i></i><i></i></div><h3>الدفع</h3><p>سلّة وعنوان ودفع وملخّص للطلب مع الضريبة.</p></a>
+      <a href="examples/pricing.html"><div class="wire price" aria-hidden="true"><i class="a"></i><i></i><i class="hl"></i><i></i></div><h3>الأسعار</h3><p>ثلاث باقات، ومبدّل شهري وسنوي، وأسئلة شائعة.</p></a>
+      <a href="examples/auth.html"><div class="wire auth" aria-hidden="true"><i class="a"></i><i></i><i></i><i></i><i class="hl"></i><i></i></div><h3>الدخول</h3><p>تسجيل الدخول وإنشاء الحساب في صفحة واحدة.</p></a>
     </div>
   </section>
 
   <!-- ===================== COMPARISON ===================== -->
   <section class="lp" id="compare">
-    <div class="lp-head">
-      <span class="nyx-overline">المقارنة</span>
-      <h2 class="nyx-h1 nyx-text-balance">لماذا نيكس للعربية تحديداً؟</h2>
-      <p class="nyx-muted">مقارنة نيكس مع Tailwind وBootstrap في ما يهمّ عند العمل بالعربية واتجاه RTL.</p>
-    </div>
-    <div class="nyx-table-wrap cmp-wrap" data-nyx-reveal>
+    <header class="lp-head">
+      <h2>لماذا نيكس للعربية تحديداً؟</h2>
+      <p>مقارنة نيكس مع Tailwind وBootstrap في ما يهمّ عند العمل بالعربية واتجاه RTL.</p>
+    </header>
+    <div class="nyx-table-wrap cmp-wrap">
       <table class="nyx-table cmp-table">
         <thead>
           <tr>
@@ -648,58 +471,88 @@
         <tbody>
           <tr>
             <td>خطوط عربية أصيلة مدمجة</td>
-            <td class="cmp-hl"><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
+            <td class="cmp-hl"><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
             <td><span class="cmp-no">لا</span></td>
             <td><span class="cmp-no">لا</span></td>
           </tr>
           <tr>
             <td>الأرقام العربية والتقويم الهجري</td>
-            <td class="cmp-hl"><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
+            <td class="cmp-hl"><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
             <td><span class="cmp-no">لا</span></td>
             <td><span class="cmp-no">لا</span></td>
           </tr>
           <tr>
             <td>دعم RTL بخصائص CSS المنطقية</td>
-            <td class="cmp-hl"><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
-            <td><span class="nyx-badge nyx-badge-info">إضافة</span></td>
-            <td><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
+            <td class="cmp-hl"><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
+            <td><span class="cmp-no">إضافة</span></td>
+            <td><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
           </tr>
           <tr>
             <td>مكوّنات وسلوكيات جاهزة بلا كتابة كود</td>
-            <td class="cmp-hl"><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
+            <td class="cmp-hl"><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
             <td><span class="cmp-no">لا</span></td>
-            <td><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
+            <td><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
           </tr>
           <tr>
             <td>بلا خطوة بناء</td>
-            <td class="cmp-hl"><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
+            <td class="cmp-hl"><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
             <td><span class="cmp-no">لا</span></td>
-            <td><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
+            <td><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
           </tr>
           <tr>
             <td>السمة الداكنة افتراضياً</td>
-            <td class="cmp-hl"><svg class="ico ico-sm cmp-yes"><use href="#i-check"/></svg></td>
+            <td class="cmp-hl"><span role="img" aria-label="نعم"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg></span></td>
             <td><span class="cmp-no">لا</span></td>
             <td><span class="cmp-no">لا</span></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="nyx-caption nyx-muted" style="text-align:center;margin-top:var(--nyx-s4)">المقارنة بين التثبيتات الافتراضية. Tailwind وBootstrap خياران متينان للاستخدام العام، أمّا نيكس فأضيق نطاقاً ويركّز على العربية واتجاه RTL.</p>
+    <p class="cmp-note">المقارنة بين التثبيتات الافتراضية. Tailwind وBootstrap خياران متينان للاستخدام العام، أمّا نيكس فأضيق نطاقاً ويركّز على العربية واتجاه RTL.</p>
   </section>
 
-  <!-- ===================== CLOSING CTA ===================== -->
-  <section class="lp" id="cta">
-    <div class="cta-band" data-nyx-reveal>
-      <h2 class="nyx-bigtype nyx-bigtype-sm">ابدأ بملفّين</h2>
-      <p class="nyx-lead nyx-muted" style="max-width:520px;margin:var(--nyx-s4) auto 0">اربط ملف الأنماط والسكربت، وأضِف الصنف nyx إلى عنصر body، وانتهى الأمر. ويشرح الدليل أيضاً التثبيت عبر npm وCDN واستيراد الوحدات منفردة.</p>
-      <div class="nyx-flex nyx-justify-center nyx-gap-3 nyx-wrap hero-cta" style="margin-top:var(--nyx-s6)">
-        <a class="nyx-btn nyx-btn-primary nyx-btn-lg" href="docs/docs.ar.html#/installation">ابدأ الآن</a>
-        <a class="nyx-btn nyx-btn-glass nyx-btn-lg" href="index.html">English version <svg class="ico ico-sm"><use href="#i-arrow"/></svg></a>
-      </div>
+  <!-- ===================== FAQ ===================== -->
+  <section class="lp faq" id="faq">
+    <div><h2>أسئلة شائعة</h2></div>
+    <div class="nyx-accordion" data-nyx-accordion>
+      <div class="nyx-accordion-item"><button class="nyx-accordion-head active" data-nyx-toggle="collapse" data-nyx-target="#faq0">هل أحتاج إلى خطوة بناء؟</button><div class="nyx-collapse open" id="faq0"><div class="nyx-accordion-body">لا. اربط ملف الأنماط والسكربت وابدأ الكتابة. وإن كنت تستخدم أداة تجميع فاستورد الاثنين من npm.</div></div></div>
+      <div class="nyx-accordion-item"><button class="nyx-accordion-head" data-nyx-toggle="collapse" data-nyx-target="#faq1">هل يعمل مع React أو Vue؟</button><div class="nyx-collapse" id="faq1"><div class="nyx-accordion-body">نعم. نيكس أصناف CSS وسمات بيانات فحسب، فيعمل مع أيّ إطار. استدعِ Nyx.init() بعد تركيب المكوّن.</div></div></div>
+      <div class="nyx-accordion-item"><button class="nyx-accordion-head" data-nyx-toggle="collapse" data-nyx-target="#faq2">كيف يعمل دعم RTL؟</button><div class="nyx-collapse" id="faq2"><div class="nyx-accordion-body">تستخدم المكوّنات خصائص CSS المنطقية. اضبط dir على rtl للصفحة أو لعنصر واحد، فينعكس التخطيط بلا ملف أنماط ثانٍ.</div></div></div>
+      <div class="nyx-accordion-item"><button class="nyx-accordion-head" data-nyx-toggle="collapse" data-nyx-target="#faq3">هل يمكنني تحميل ما أستخدمه فقط؟</button><div class="nyx-collapse" id="faq3"><div class="nyx-accordion-body">نعم. ملف CSS مقسّم أيضاً إلى ٣٩ ملفاً. حمّل ملف الرموز أولاً ثم المكوّنات التي تحتاجها.</div></div></div>
+      <div class="nyx-accordion-item"><button class="nyx-accordion-head" data-nyx-toggle="collapse" data-nyx-target="#faq4">هل هو مجّاني للعمل التجاري؟</button><div class="nyx-collapse" id="faq4"><div class="nyx-accordion-body">نعم. نيكس مرخّص برخصة MIT. وللخط العربي المرفق رخصته الخاصة.</div></div></div>
     </div>
   </section>
+
+  <!-- ===================== CLOSING ===================== -->
+  <section class="lp closing" id="cta">
+    <div>
+      <h2>ابدأ بملفّين</h2>
+      <p>اربط ملف الأنماط والسكربت، وأضِف الصنف nyx إلى عنصر body، وانتهى الأمر. ويشرح الدليل أيضاً التثبيت عبر npm وCDN واستيراد الوحدات منفردة.</p>
+    </div>
+    <div class="hero-cta">
+      <a class="nyx-btn nyx-btn-primary nyx-btn-lg" href="docs/docs.ar.html#/installation">ابدأ الآن</a>
+      <a class="nyx-btn nyx-btn-glass nyx-btn-lg" href="index.html">English version</a>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== OVERLAYS used by "Press the buttons" ===================== -->
+<div class="nyx-modal" id="homeModal" role="dialog" aria-modal="true" aria-labelledby="homeModalTitle">
+  <div class="nyx-modal-box">
+    <div class="nyx-flex nyx-items-center nyx-justify-between" style="margin-bottom:var(--nyx-s4)"><h3 class="nyx-h3" id="homeModalTitle">دعوة الزملاء</h3><button class="site-icon" data-nyx-dismiss aria-label="إغلاق"><svg class="ico ico-sm"><use href="#i-close"/></svg></button></div>
+    <label class="nyx-label" for="homeEmail">البريد الإلكتروني</label>
+    <input class="nyx-input" id="homeEmail" type="email" placeholder="name@team.com">
+    <div class="nyx-flex nyx-justify-end nyx-gap-3" style="margin-top:var(--nyx-s5)"><button class="nyx-btn nyx-btn-ghost" data-nyx-dismiss>إلغاء</button><button class="nyx-btn nyx-btn-primary" data-try="invite">إرسال الدعوة</button></div>
+  </div>
 </div>
+<aside class="nyx-drawer" id="homeDrawer" role="dialog" aria-modal="true" aria-labelledby="homeDrawerTitle">
+  <div class="nyx-flex nyx-items-center nyx-justify-between" style="margin-bottom:var(--nyx-s5)"><h3 class="nyx-h3" id="homeDrawerTitle">المرشّحات</h3><button class="site-icon" data-nyx-dismiss aria-label="إغلاق"><svg class="ico ico-sm"><use href="#i-close"/></svg></button></div>
+  <div class="nyx-stack">
+    <label class="nyx-checkbox"><input type="checkbox" checked><span class="nyx-box"></span> مدفوع</label>
+    <label class="nyx-checkbox"><input type="checkbox"><span class="nyx-box"></span> قيد الانتظار</label>
+    <label class="nyx-checkbox"><input type="checkbox"><span class="nyx-box"></span> مُسترد</label>
+  </div>
+</aside>
 
 <!-- ===================== COMMAND PALETTE (⌘K) ===================== -->
 <div class="nyx-command-palette" id="lp-palette">
@@ -711,7 +564,9 @@
     <ul class="nyx-cp-list">
       <li class="nyx-cp-item" data-nyx-target="#features"><svg class="ico ico-sm"><use href="#i-layers"/></svg> المزايا</li>
       <li class="nyx-cp-item" data-nyx-target="#components"><svg class="ico ico-sm"><use href="#i-card"/></svg> المكوّنات</li>
-      <li class="nyx-cp-item" data-nyx-target="#effects"><svg class="ico ico-sm"><use href="#i-sparkles"/></svg> التأثيرات والمخططات</li>
+      <li class="nyx-cp-item" data-nyx-target="#effects"><svg class="ico ico-sm"><use href="#i-sparkles"/></svg> الخلفيات والمخططات</li>
+      <li class="nyx-cp-item" data-nyx-target="#regional"><svg class="ico ico-sm"><use href="#i-dashboard"/></svg> المكوّنات الإقليمية</li>
+      <li class="nyx-cp-item" data-nyx-target="#templates"><svg class="ico ico-sm"><use href="#i-card"/></svg> القوالب</li>
       <li class="nyx-cp-item" data-nyx-target="#compare"><svg class="ico ico-sm"><use href="#i-table"/></svg> المقارنة</li>
       <li class="nyx-cp-item" data-nyx-target="#install"><svg class="ico ico-sm"><use href="#i-zap"/></svg> التثبيت</li>
       <li class="nyx-cp-item" data-nyx-target="#cta"><svg class="ico ico-sm"><use href="#i-arrow"/></svg> ابدأ الآن</li>
@@ -738,7 +593,7 @@
     <div class="cz-row">
       <span class="cz-lbl">اللون</span>
       <div class="cz-swatches" role="group" aria-label="اللون المميّز">
-        <button type="button" class="cz-sw" data-accent="violet" style="--sw:#0e8f7e" aria-label="فيروزي"></button>
+        <button type="button" class="cz-sw" data-accent="violet" style="--sw:#0b8577" aria-label="فيروزي"></button>
         <button type="button" class="cz-sw" data-accent="emerald" style="--sw:#10b981" aria-label="زمرّدي"></button>
         <button type="button" class="cz-sw" data-accent="amber" style="--sw:#f59e0b" aria-label="كهرماني"></button>
         <button type="button" class="cz-sw" data-accent="rose" style="--sw:#f43f6b" aria-label="وردي"></button>
@@ -763,11 +618,10 @@
   </div>
 </div>
 
-<footer>
-  <div class="nyx-container">
+<footer class="site-foot">
     <div class="foot">
       <div class="foot-brand">
-        <a class="lp-logo" href="index.html"><img class="lp-wordmark" src="assets/logo-white.png" alt="نيكس" width="82" height="24" /></a>
+        <a class="site-logo" href="index.html"><img src="assets/logo-white.png" alt="نيكس" width="68" height="20" /></a>
         <p>إطار مكوّنات داكن افتراضياً، صُمّم مع وضع العربية واتجاه RTL في الحسبان.</p>
       </div>
       <div>
@@ -792,91 +646,10 @@
         <a href="docs/docs.ar.html#/animations">الحركة</a>
       </div>
     </div>
-    <div class="foot-bottom">صُنع باستخدام نيكس · الخطّ العربي © <a href="https://font.thmanyah.com/" target="_blank" rel="noopener" style="color:var(--nyx-text);text-decoration:underline;text-underline-offset:2px">ثمانية</a> · رخصة MIT</div>
-  </div>
+    <div class="foot-bottom">صُنع باستخدام نيكس. رخصة MIT. الخطّ العربي © <a href="https://font.thmanyah.com/" target="_blank" rel="noopener" style="color:var(--nyx-text);text-decoration:underline;text-underline-offset:2px">ثمانية</a></div>
 </footer>
 
 <script src="src/nyx.js"></script>
-<script>
-/* ===== landing-page interactions (count-up · donut · live customizer · GitHub stars) ===== */
-(function () {
-  var docEl = document.documentElement;
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---- animated count-up stats on scroll-reveal ---- */
-  function runCount(el) {
-    if (el._counted) return; el._counted = true;
-    var to = +el.getAttribute('data-to') || 0, prefix = el.getAttribute('data-prefix') || '', suffix = el.getAttribute('data-suffix') || '';
-    if (reduce || to === 0) { el.textContent = prefix + to + suffix; return; }
-    var dur = 1100, start = null;
-    requestAnimationFrame(function tick(t) {
-      if (start === null) start = t;
-      var p = Math.min((t - start) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = prefix + Math.round(to * eased) + suffix;
-      if (p < 1) requestAnimationFrame(tick);
-    });
-  }
-  var counts = [].slice.call(document.querySelectorAll('.stat b.count'));
-  if ('IntersectionObserver' in window && counts.length) {
-    var io = new IntersectionObserver(function (ents) {
-      ents.forEach(function (en) { if (en.isIntersecting) { runCount(en.target); io.unobserve(en.target); } });
-    }, { threshold: .4 });
-    counts.forEach(function (c) { io.observe(c); });
-  } else counts.forEach(runCount);
-
-  /* ---- interactive donut: hover/focus a legend to read its share ---- */
-  document.querySelectorAll('.donut-interactive').forEach(function (wrap) {
-    var val = wrap.querySelector('.nyx-donut-val'); if (!val) return;
-    var def = val.getAttribute('data-default') || val.textContent;
-    var legs = [].slice.call(wrap.querySelectorAll('.nyx-legend'));
-    function focusLeg(leg) { val.textContent = leg.getAttribute('data-val') || def; wrap.classList.add('dim'); legs.forEach(function (l) { l.classList.toggle('active', l === leg); }); }
-    function reset() { val.textContent = def; wrap.classList.remove('dim'); legs.forEach(function (l) { l.classList.remove('active'); }); }
-    legs.forEach(function (leg) {
-      leg.addEventListener('mouseenter', function () { focusLeg(leg); });
-      leg.addEventListener('focus', function () { focusLeg(leg); });
-    });
-    wrap.addEventListener('mouseleave', reset);
-    wrap.addEventListener('focusout', function (e) { if (!wrap.contains(e.relatedTarget)) reset(); });
-  });
-
-  /* ---- live customizer: theme · accent (all via real Nyx APIs / tokens) ---- */
-  var cz = document.getElementById('lp-customizer');
-  if (cz && window.Nyx) {
-    var fab = cz.querySelector('.cz-fab'), panel = cz.querySelector('.cz-panel');
-    function setOpen(open) { if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', ''); fab.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-    fab.addEventListener('click', function () { setOpen(panel.hasAttribute('hidden')); });
-    document.addEventListener('click', function (e) { if (!cz.contains(e.target)) setOpen(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hasAttribute('hidden')) setOpen(false); });
-
-    function sync(sel, attr, cur) { cz.querySelectorAll(sel).forEach(function (b) { b.classList.toggle('is-on', b.getAttribute(attr) === cur); }); }
-    cz.querySelectorAll('[data-accent]').forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute('data-accent'); Nyx.setAccent(v); sync('[data-accent]', 'data-accent', v); }); });
-    cz.querySelectorAll('[data-theme-set]').forEach(function (b) { b.addEventListener('click', function () { var t = b.getAttribute('data-theme-set'); Nyx.setTheme(t); sync('[data-theme-set]', 'data-theme-set', t); }); });
-
-    var savedAccent = 'violet'; try { savedAccent = localStorage.getItem('nyx-accent') || 'violet'; } catch (e) {}
-    sync('[data-accent]', 'data-accent', savedAccent);
-    sync('[data-theme-set]', 'data-theme-set', docEl.getAttribute('data-theme') || 'dark');
-  }
-
-  /* ---- live GitHub star count: cached in localStorage so we don't hit the API (60/hr) on every load ---- */
-  var gh = document.getElementById('gh-stars');
-  if (gh) {
-    var fmtStars = function (n) { return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n); };
-    var GH_KEY = 'nyx-gh-stars', st = null;
-    try { st = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); } catch (e) {}
-    if (st && typeof st.n === 'number') gh.textContent = fmtStars(st.n);
-    var ttl = (st && st.ok) ? 216e5 : 36e5; /* re-check every 6h after a success, 1h back-off otherwise */
-    if ((!st || Date.now() - (st.t || 0) > ttl) && 'fetch' in window) {
-      fetch('https://api.github.com/repos/fadyehabamer/NYX', { headers: { 'Accept': 'application/vnd.github+json' } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          var ok = d && typeof d.stargazers_count === 'number';
-          if (ok) gh.textContent = fmtStars(d.stargazers_count);
-          try { localStorage.setItem(GH_KEY, JSON.stringify({ n: ok ? d.stargazers_count : (st && st.n), t: Date.now(), ok: !!ok })); } catch (e) {}
-        })
-        .catch(function () { try { localStorage.setItem(GH_KEY, JSON.stringify({ n: st && st.n, t: Date.now(), ok: false })); } catch (e) {} });
-    }
-  }
-})();
-</script>
+<script src="assets/home.js"></script>
 </body>
 </html>

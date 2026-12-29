@@ -6,60 +6,267 @@
 <title>Nyx reference — every class &amp; behaviour · v1.1.0</title>
 <meta name="description" content="Searchable reference for every Nyx class, behaviour, attribute, event, JS method and design token. Generated from source." />
 <link rel="canonical" href="https://fadyehabamer.github.io/NYX/reference.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="src/nyx.css" />
 <style>
-    .ref-shell{max-width:1100px;margin-inline:auto;padding:var(--nyx-s5) var(--nyx-s4) var(--nyx-s8)}
-    .ref-head{display:flex;flex-wrap:wrap;gap:var(--nyx-s3);align-items:baseline;justify-content:space-between;margin-bottom:var(--nyx-s2)}
-    .ref-search{position:sticky;top:0;z-index:20;padding:var(--nyx-s3) 0;background:var(--nyx-bg);border-bottom:1px solid var(--nyx-border)}
-    .ref-search input{font-family:var(--nyx-font-mono)}
-    .ref-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--nyx-s3)}
-    .ref-filters button{cursor:pointer;font:inherit;font-size:var(--nyx-fs-sm)}
-    .ref-filters button[aria-pressed="true"]{background:color-mix(in srgb,var(--nyx-accent) 16%,transparent);border-color:var(--nyx-accent);color:var(--nyx-accent)}
-    .ref-status{margin:var(--nyx-s4) 0 var(--nyx-s2);font-size:var(--nyx-fs-sm);color:var(--nyx-text-muted)}
-    .ref-list{display:grid;gap:var(--nyx-s3)}
-    .ref-row{padding:var(--nyx-s4);display:grid;gap:var(--nyx-s2);align-content:start}
-    .ref-row h3{margin:0;font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-base);font-weight:600;word-break:break-word}
-    .ref-row p{margin:0;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
-    .ref-top{display:flex;flex-wrap:wrap;gap:var(--nyx-s2);align-items:center;justify-content:space-between}
+/* ==========================================================
+   Nyx website theme. Shared by the home page, docs, reference and
+   example pages. It is not part of the framework: load it after nyx.css.
+
+   1. tokens      neutral greys, Geist, teal accent
+   2. site chrome navbar, search button, footer
+   3. .site       flat component styling for <body class="nyx site">
+                  (the docs leave this off, so component demos keep the
+                  framework's own look)
+   ========================================================== */
+
+/* ---------- 1. tokens ----------
+   .scope-dark / .scope-light apply one theme to a single element,
+   for previews that show the other theme inside the page. */
+:root,.scope-dark{
+  --nyx-bg:#000; --nyx-surface:#0a0a0a; --nyx-surface-2:#1a1a1a;
+  --nyx-border:#262626; --nyx-text:#ededed; --nyx-text-muted:#a1a1a1;
+  --nyx-glass:rgba(255,255,255,.05); --nyx-glass-border:#2e2e2e;
+  --nyx-elev-hover:#1f1f1f; --nyx-shimmer:#1f1f1f;
+  --nyx-navbar-bg:rgba(0,0,0,.8); --nyx-overlay-bg:rgba(0,0,0,.6);
+  --nyx-radius-sm:4px; --nyx-radius:6px; --nyx-radius-lg:8px; --nyx-radius-xl:12px;
+  --nyx-shadow-sm:none; --nyx-shadow:0 2px 8px rgba(0,0,0,.4); --nyx-shadow-lg:0 8px 30px rgba(0,0,0,.5);
+  --nyx-fs-xs:12px; --nyx-fs-sm:14px; --nyx-fs-base:16px; --nyx-fs-lg:18px;
+  --nyx-fs-xl:24px; --nyx-fs-2xl:32px; --nyx-fs-3xl:48px;
+  --nyx-font-mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+
+  --nyx-danger:#ff4d6a; --nyx-warning:#ffb020; --nyx-success:var(--nyx-accent-2);
+
+  /* site-only */
+  --site-link:color-mix(in srgb,var(--nyx-accent) 70%,#fff);
+  --site-nav-h:64px;
+  --code-bg:#0a0a0a; --code-text:#ededed; --code-comment:#8f8f8f;
+  --code-tag:#52a8ff; --code-attr:#bf7af0; --code-string:#62c073; --code-keyword:#f75f8f;
+}
+:root[data-theme="light"],.scope-light{
+  --nyx-bg:#fff; --nyx-surface:#fff; --nyx-surface-2:#f2f2f2;
+  --nyx-border:#e5e5e5; --nyx-text:#171717; --nyx-text-muted:#666;
+  --nyx-glass:rgba(0,0,0,.04); --nyx-glass-border:#e0e0e0;
+  --nyx-elev-hover:#ebebeb; --nyx-shimmer:#ebebeb;
+  --nyx-navbar-bg:rgba(255,255,255,.8); --nyx-overlay-bg:rgba(0,0,0,.4);
+  --nyx-shadow-sm:none; --nyx-shadow:0 2px 8px rgba(0,0,0,.06); --nyx-shadow-lg:0 8px 30px rgba(0,0,0,.12);
+
+  --nyx-danger:#d92d4a; --nyx-warning:#a16207; --nyx-success:var(--nyx-accent-2);
+
+  --site-link:var(--nyx-accent);
+  --code-bg:#fafafa; --code-text:#171717; --code-comment:#666;
+  --code-tag:#0062d1; --code-attr:#7820bc; --code-string:#107d32; --code-keyword:#bd2864;
+}
+/* Only the default accent changes, so the accent presets (emerald, amber, rose) still work. */
+:root:not([data-accent]),:root:not([data-accent]) .scope-dark{--nyx-accent:#0b8577;--nyx-accent-2:#14b8a6}
+:root[data-theme="light"]:not([data-accent]),:root:not([data-accent]) .scope-light{--nyx-accent:#0f766e;--nyx-accent-2:#0b8577}
+.scope-dark{color-scheme:dark}.scope-light{color-scheme:light}
+.scope-dark,.scope-light{background-color:var(--nyx-bg);color:var(--nyx-text)}
+/* data-font="thmanyah" picks the Arabic faces itself, so leave those pages alone. */
+:root:not([data-font]){
+  --nyx-font-body:'Geist','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --nyx-font-display:'Geist','IBM Plex Sans Arabic',system-ui,sans-serif;
+}
+
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body.nyx,[data-theme="light"] body.nyx{background-image:none}
+body.nyx ::selection{background:var(--nyx-text);color:var(--nyx-bg)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---------- icons ---------- */
+.ico{width:20px;height:20px;display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ico-sm{width:16px;height:16px}
+[dir="rtl"] .ico-flip{transform:scaleX(-1)}
+
+/* ---------- 2. site chrome ---------- */
+.nyx-navbar.site-nav{height:var(--site-nav-h);padding:0 var(--nyx-s5);gap:var(--nyx-s5);background:var(--nyx-navbar-bg);border-bottom:1px solid var(--nyx-border)}
+.site-nav-start,.site-nav-end{display:flex;align-items:center;gap:var(--nyx-s2)}
+.site-nav-start{gap:var(--nyx-s5)}
+.site-logo{display:inline-flex;align-items:center;line-height:0;flex:none}
+.site-logo img{height:20px;width:auto;display:block}
+[data-theme="light"] .site-logo img{filter:invert(1)}
+.site-ver{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);color:var(--nyx-text-muted)}
+.site-links{display:flex;align-items:center;gap:var(--nyx-s5);font-size:var(--nyx-fs-sm)}
+.site-links > a,.site-links .nyx-dropdown > a{display:inline-flex;align-items:center;gap:4px;color:var(--nyx-text-muted);transition:color .15s}
+.site-links a:hover,.site-links a.active{color:var(--nyx-text)}
+.site-nav .nyx-btn{min-height:32px}
+.site-search{display:inline-flex;align-items:center;gap:var(--nyx-s2);width:220px;height:32px;padding:0 6px 0 10px;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius);background:var(--nyx-surface);color:var(--nyx-text-muted);font:inherit;font-size:var(--nyx-fs-sm);cursor:pointer;transition:border-color .15s,color .15s}
+[dir="rtl"] .site-search{padding:0 10px 0 6px}
+.site-search:hover{border-color:var(--nyx-text-muted);color:var(--nyx-text)}
+.site-search kbd{margin-inline-start:auto;font-family:var(--nyx-font-mono);font-size:11px;line-height:1;padding:4px 5px;border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-sm);background:var(--nyx-bg)}
+.site-icon{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--nyx-radius);background:none;color:var(--nyx-text-muted);cursor:pointer;transition:color .15s,background .15s}
+.site-icon:hover{color:var(--nyx-text);background:var(--nyx-surface-2)}
+.site-text{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:var(--nyx-radius);color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm);transition:color .15s,background .15s}
+.site-text:hover{color:var(--nyx-text);background:var(--nyx-surface-2)}
+
+.site-foot{border-top:1px solid var(--nyx-border);color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
+.site-foot a{color:var(--nyx-text-muted);transition:color .15s}
+.site-foot a:hover{color:var(--nyx-text)}
+.site-foot-min{max-width:1200px;margin-inline:auto;padding:var(--nyx-s5);display:flex;flex-wrap:wrap;gap:var(--nyx-s3) var(--nyx-s5);justify-content:space-between}
+
+/* reading progress along the navbar's bottom edge, driven by the scroll position */
+@supports(animation-timeline:scroll()){
+  .site-nav::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;background:var(--nyx-text);transform:scaleX(0);transform-origin:left;animation:site-progress linear both;animation-timeline:scroll(root)}
+  [dir="rtl"] .site-nav::after{transform-origin:right}
+}
+@keyframes site-progress{to{transform:scaleX(1)}}
+
+/* focus: one plain ring, no glow */
+body.nyx .site-nav :focus-visible,body.site :focus-visible{outline:2px solid var(--nyx-accent);outline-offset:2px}
+
+@media(max-width:960px){
+  .site-search{width:32px;padding:0;justify-content:center}
+  [dir="rtl"] .site-search{padding:0}
+  .site-search span,.site-search kbd{display:none}
+}
+@media(max-width:880px){
+  .site-links,.site-ver{display:none}
+  .nyx-navbar.site-nav{padding-inline:var(--nyx-s4);gap:var(--nyx-s3)}
+  .site-nav-start{gap:var(--nyx-s3)}
+}
+@media(max-width:480px){.site-nav .hide-xs{display:none}}
+
+/* ---------- 3. flat components ---------- */
+.site{--nyx-glow:0 0 0 transparent;--nyx-glow-danger:0 0 0 transparent}
+
+/* type */
+.site .nyx-display,.site .nyx-h1,.site .nyx-h2,.site .nyx-h3,.site .nyx-h4{font-weight:600;letter-spacing:-.02em}
+.site .nyx-display{letter-spacing:-.04em}
+[dir="rtl"] .site :is(h1,h2,h3,h4,.nyx-display,.nyx-h1,.nyx-h2,.nyx-h3,.nyx-h4){letter-spacing:0}
+.site .nyx-lead{line-height:1.6}
+.site .nyx-divider{text-transform:none;letter-spacing:0}
+.site .nyx-code{color:var(--nyx-text);background:var(--nyx-surface-2);border-color:var(--nyx-border)}
+
+/* buttons: black on white, white on black */
+.site .nyx-btn{border-radius:var(--nyx-radius);font-weight:500;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.site .nyx-btn:hover,.site .nyx-btn:active{transform:none;box-shadow:none}
+.site .nyx-btn-sm{font-size:var(--nyx-fs-sm);padding:5px 12px}
+.site .nyx-btn-sm.nyx-btn-icon{padding:6px}
+.site .nyx-btn-lg{font-size:var(--nyx-fs-base);padding:10px 20px}
+.site .nyx-btn-primary{background:var(--nyx-text);border-color:var(--nyx-text);color:var(--nyx-bg)}
+.site .nyx-btn-primary:hover{background:color-mix(in srgb,var(--nyx-text) 85%,var(--nyx-bg))}
+.site .nyx-btn-glass,.site .nyx-btn-secondary{background:var(--nyx-bg);border-color:var(--nyx-border);color:var(--nyx-text)}
+.site .nyx-btn-glass:hover,.site .nyx-btn-secondary:hover{background:var(--nyx-surface-2)}
+/* .demo marks a live component example: there the primary button follows the accent */
+.site .demo .nyx-btn-primary{background:var(--nyx-accent);border-color:var(--nyx-accent);color:#fff}
+
+/* surfaces */
+.site .nyx-card,.site .nyx-card-stat,.site .nyx-stat-card,.site .nyx-order,.site .nyx-product{box-shadow:none;background:var(--nyx-surface);border-radius:var(--nyx-radius-lg)}
+.site .nyx-card-interactive,.site .nyx-product{transition:border-color .15s}
+.site .nyx-card-interactive:hover,.site .nyx-product:hover{transform:none;box-shadow:none;border-color:var(--nyx-text-muted)}
+.site .nyx-dropdown-menu{background:var(--nyx-surface)}
+.site .nyx-dropdown-item:hover,.site .nyx-cp-item:hover,.site .nyx-cp-item.active{background:var(--nyx-surface-2)}
+.site .nyx-sidebar a{border-inline-start:0;padding-block:7px}
+.site .nyx-sidebar a.active{background:var(--nyx-surface-2)}
+
+/* badges and data */
+.site .nyx-badge{font-family:inherit;padding:2px 8px;letter-spacing:0}
+.site .nyx-badge-info{background:var(--nyx-surface-2);border-color:var(--nyx-border);color:var(--nyx-text)}
+.site .nyx-badge-dot::before{animation:none;box-shadow:none}
+.site .nyx-stat-num{font-weight:600;letter-spacing:-.03em}
+[dir="rtl"] .site .nyx-stat-num{letter-spacing:0}
+.site .nyx-stat-delta{padding:0;background:none;font-weight:500}
+.site .nyx-stat-delta.up{color:var(--nyx-success)}
+.site .nyx-table{border-color:var(--nyx-border)}
+.site .nyx-table thead th{background:none;text-transform:none;letter-spacing:0;font-weight:500;font-size:var(--nyx-fs-sm)}
+.site .nyx-tab::after{box-shadow:none;background:var(--nyx-text)}
+.site .nyx-pagination button{font-family:inherit}
+.site .nyx-pagination button.active{background:var(--nyx-surface-2);border-color:var(--nyx-border);color:var(--nyx-text)}
+.site .nyx-avatar{background:var(--nyx-surface-2);color:var(--nyx-text);border:1px solid var(--nyx-border);font-weight:500}
+.site .nyx-search{border-radius:var(--nyx-radius);padding:5px 6px 5px 12px;background:var(--nyx-surface)}
+[dir="rtl"] .site .nyx-search{padding:5px 12px 5px 6px}
+.site .nyx-command,.site .nyx-kbd{border-bottom-width:1px;box-shadow:none;border-radius:var(--nyx-radius-sm);color:var(--nyx-text-muted)}
+.site .nyx-timeline::before{width:1px}
+.site .nyx-timeline .nyx-tl-dot{border-width:1px;border-color:var(--nyx-text-muted)}
+
+/* progress */
+.site .nyx-progress{height:6px}
+.site .nyx-progress > span{background:var(--nyx-accent);box-shadow:none}
+
+/* charts: accent plus a lighter step of the same colour */
+.site .nyx-bar{background:var(--nyx-accent);border-radius:3px 3px 0 0;box-shadow:none}
+.site .nyx-bar.alt{background:color-mix(in srgb,var(--nyx-accent) 55%,var(--nyx-bg));box-shadow:none}
+.site .nyx-bar.muted{background:var(--nyx-surface-2)}
+.site .nyx-donut-val{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--nyx-text);font-weight:600}
+.site .nyx-sparkline span{background:var(--nyx-text-muted);border-radius:1px;opacity:.6}
+.site .nyx-meter .nyx-meter-fill{stroke:var(--nyx-accent);filter:none}
+
+/* code */
+.site .nyx-code-block{border-radius:var(--nyx-radius-lg);background:var(--code-bg);box-shadow:none}
+.site .nyx-code-block pre{background:none}
+.site .nyx-code-block code{color:var(--code-text);font-size:13px;line-height:1.7}
+.site .nyx-code-bar{background:var(--code-bg);min-height:44px;padding-block:6px}
+.site .nyx-code-name{margin-inline-start:0;font-size:13px}
+.site .nyx-tok-comment{color:var(--code-comment)}
+.site .nyx-tok-tag{color:var(--code-tag)}
+.site .nyx-tok-attr{color:var(--code-attr)}
+.site .nyx-tok-str{color:var(--code-string)}
+
+    .ref-shell{max-width:1000px;margin-inline:auto;padding:var(--nyx-s7) var(--nyx-s5) var(--nyx-s9)}
+    .ref-shell h1{margin:0;font-family:var(--nyx-font-display);font-weight:600;font-size:40px;line-height:1.15;letter-spacing:-.04em}
+    .ref-lead{margin:var(--nyx-s3) 0 0;max-width:70ch;color:var(--nyx-text-muted);line-height:1.6}
+    .ref-lead a{color:var(--site-link)}
+    .ref-search{position:sticky;top:var(--site-nav-h);z-index:20;margin-top:var(--nyx-s5);padding:var(--nyx-s4) 0 0;background:var(--nyx-bg);border-bottom:1px solid var(--nyx-border)}
+    .ref-search .nyx-input{height:44px;font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-sm);background:var(--nyx-surface)}
+    .ref-filters{display:flex;gap:var(--nyx-s5);margin-top:var(--nyx-s2);overflow-x:auto;scrollbar-width:none}
+    .ref-filters button{flex:none;cursor:pointer;padding:10px 0;border:0;border-bottom:2px solid transparent;background:none;color:var(--nyx-text-muted);font:inherit;font-size:var(--nyx-fs-sm)}
+    .ref-filters button:hover{color:var(--nyx-text)}
+    .ref-filters button:focus-visible{outline-offset:-2px}
+    .ref-filters button[aria-pressed="true"]{color:var(--nyx-text);border-bottom-color:var(--nyx-text)}
+    .ref-status{margin:var(--nyx-s4) 0 0;font-size:var(--nyx-fs-sm);color:var(--nyx-text-muted)}
+    .ref-row{display:grid;gap:var(--nyx-s2);padding:var(--nyx-s5) 0;border-bottom:1px solid var(--nyx-border)}
+    .ref-row h3{margin:0;font-family:var(--nyx-font-mono);font-size:15px;font-weight:500;overflow-wrap:anywhere}
+    .ref-row p{margin:0;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm);line-height:1.6}
+    .ref-top{display:flex;flex-wrap:wrap;gap:var(--nyx-s2) var(--nyx-s4);align-items:center;justify-content:space-between}
     .ref-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-    .ref-meta code{font-size:var(--nyx-fs-xs)}
-    .ref-kv{display:grid;grid-template-columns:auto 1fr;gap:4px var(--nyx-s3);font-size:var(--nyx-fs-sm)}
+    .ref-kv{display:grid;grid-template-columns:88px minmax(0,1fr);gap:6px var(--nyx-s3);margin:0;font-size:var(--nyx-fs-sm)}
     .ref-kv dt{color:var(--nyx-text-muted)}
     .ref-kv dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
-    .ref-swatch{width:16px;height:16px;border-radius:4px;border:1px solid var(--nyx-border);display:inline-block;vertical-align:-3px}
-    .ref-code{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);background:var(--nyx-surface-2);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-sm);padding:1px 6px;white-space:nowrap}
-    mark{background:color-mix(in srgb,var(--nyx-accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px}
-    @media(max-width:640px){.ref-kv{grid-template-columns:1fr}}
+    .ref-swatch{width:16px;height:16px;border-radius:4px;border:1px solid var(--nyx-border);display:inline-block}
+    .ref-code{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);background:var(--nyx-surface-2);border-radius:var(--nyx-radius-sm);padding:2px 6px;overflow-wrap:anywhere}
+    mark{background:color-mix(in srgb,var(--nyx-accent) 35%,transparent);color:inherit;border-radius:2px}
+    @media(max-width:640px){.ref-shell{padding:var(--nyx-s6) var(--nyx-s4) var(--nyx-s8)}.ref-shell h1{font-size:32px}.ref-kv{grid-template-columns:1fr}}
 </style>
 </head>
-<body class="nyx">
-<main class="ref-shell">
-  <div class="ref-head">
-    <div>
-      <h1>Nyx reference</h1>
-      <p class="nyx-text-muted">Every class and behaviour, generated from <code class="ref-code">src/nyx.css</code> + <code class="ref-code">src/nyx.js</code>. Machine-readable twin: <a class="ref-code" href="dist/manifest.json">dist/manifest.json</a></p>
-    </div>
-    <div class="ref-meta">
-      <span class="nyx-badge nyx-badge-info">v1.1.0</span>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" onclick="Nyx.toggleTheme()" aria-label="Toggle theme">◐ Theme</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" onclick="Nyx.toggleDir()" aria-label="Toggle direction">⇄ Dir</button>
-      <a class="nyx-btn nyx-btn-sm nyx-btn-ghost" href="docs/docs.html">Docs</a>
+<body class="nyx nyx-reset site">
+<nav class="nyx-navbar site-nav">
+  <div class="site-nav-start">
+    <a class="site-logo" href="https://fadyehabamer.github.io/NYX/"><img src="https://fadyehabamer.github.io/NYX/assets/logo-white.png" alt="Nyx" width="68" height="20" /></a>
+    <span class="site-ver">v1.1.0</span>
+    <div class="site-links">
+      <a href="docs/docs.html#/introduction">Docs</a>
+      <a href="docs/docs.html#/buttons">Components</a>
+      <a href="docs/docs.html#/theming">Theming</a>
+      <a href="docs/docs.html#/rtl">RTL</a>
+      <a href="reference.html" class="active" aria-current="page">Reference</a>
+      <a href="docs/docs.html#/examples">Templates</a>
     </div>
   </div>
+  <div class="site-nav-end">
+    <button class="site-text" style="border:0;background:none;cursor:pointer;font-family:inherit" onclick="Nyx.toggleTheme()">Theme</button>
+    <button class="site-text" style="border:0;background:none;cursor:pointer;font-family:inherit" onclick="Nyx.toggleDir()">Direction</button>
+  </div>
+</nav>
+<main class="ref-shell">
+  <h1>Reference</h1>
+  <p class="ref-lead">Every class and behaviour, generated from <code class="ref-code">src/nyx.css</code> and <code class="ref-code">src/nyx.js</code>. The same data is available as JSON in <a href="dist/manifest.json">dist/manifest.json</a>.</p>
 
   <div class="ref-search">
     <label class="nyx-label" for="q">Search the framework <span class="nyx-kbd">/</span></label>
     <input class="nyx-input" id="q" type="search" autocomplete="off" spellcheck="false"
            placeholder="btn, data-nyx-toggle, nyx:tab-show, --nyx-accent, combobox…" />
     <div class="ref-filters" role="group" aria-label="Filter by kind">
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="all" aria-pressed="true">Everything</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="class" aria-pressed="false">Classes (1290)</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="behaviour" aria-pressed="false">Behaviours (46)</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="attribute" aria-pressed="false">Attributes (42)</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="event" aria-pressed="false">Events (53)</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="api" aria-pressed="false">JS API (33)</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="token" aria-pressed="false">Tokens (49)</button>
-      <button class="nyx-btn nyx-btn-sm nyx-btn-ghost" data-kind="section" aria-pressed="false">Sections (37)</button>
+      <button data-kind="all" aria-pressed="true">Everything</button>
+      <button data-kind="class" aria-pressed="false">Classes (1290)</button>
+      <button data-kind="behaviour" aria-pressed="false">Behaviours (46)</button>
+      <button data-kind="attribute" aria-pressed="false">Attributes (42)</button>
+      <button data-kind="event" aria-pressed="false">Events (53)</button>
+      <button data-kind="api" aria-pressed="false">JS API (33)</button>
+      <button data-kind="token" aria-pressed="false">Tokens (49)</button>
+      <button data-kind="section" aria-pressed="false">Sections (37)</button>
     </div>
   </div>
 
@@ -172,11 +379,11 @@
       ? 'Showing ' + Math.min(hits.length, LIMIT) + ' of ' + hits.length + ' matches' + (q ? ' for "' + q + '"' : '') + '.'
       : 'No matches' + (q ? ' for "' + q + '"' : '') + '.';
     list.innerHTML = hits.slice(0, LIMIT).map((r) =>
-      '<article class="nyx-card ref-row" id="' + esc(r.kind + '-' + r.name.replace(/[^\w-]/g, '')) + '">'
+      '<article class="ref-row" id="' + esc(r.kind + '-' + r.name.replace(/[^\w-]/g, '')) + '">'
       + '<div class="ref-top"><h3>' + highlight(r.name, terms) + '</h3>'
-      + '<div class="ref-meta">' + chip(r.kind, 'info') + r.meta + '</div></div>'
+      + '<div class="ref-meta">' + chip(r.kind) + r.meta + '</div></div>'
       + '<p>' + esc(r.sub || '') + '</p>' + r.body + '</article>').join('')
-      || '<div class="nyx-empty"><div class="nyx-empty-icon">∅</div><p>Nothing matches that search.</p></div>';
+      || '<div class="nyx-empty"><p>Nothing matches that search. Try a shorter term or switch back to Everything.</p></div>';
     const url = new URL(location.href);
     q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
     kind !== 'all' ? url.searchParams.set('kind', kind) : url.searchParams.delete('kind');

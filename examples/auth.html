@@ -8,31 +8,52 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
-<meta name="theme-color" content="#0b0b0f" />
+<meta name="theme-color" content="#000000" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../src/nyx.css" />
+<link rel="stylesheet" href="../assets/site.css" />
 <style>
   .au{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
-  .au-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:var(--nyx-s8);border-inline-end:1px solid var(--nyx-border)}
+  .au-brand{display:flex;flex-direction:column;justify-content:space-between;gap:var(--nyx-s7);padding:var(--nyx-s6);background:var(--nyx-surface);border-inline-end:1px solid var(--nyx-border)}
+  .au-brand h1{max-width:14ch;font-size:40px;line-height:1.15}
+  .au-brand p{max-width:44ch;margin-top:var(--nyx-s3);color:var(--nyx-text-muted);line-height:1.6}
+  .au-used{list-style:none;border-top:1px solid var(--nyx-border);font-size:var(--nyx-fs-sm)}
+  .au-used a{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--nyx-border);color:var(--nyx-text-muted)}
+  .au-used a:hover{color:var(--nyx-text)}
   .au-form{display:flex;align-items:center;justify-content:center;padding:var(--nyx-s6)}
   .au-card{width:min(400px,100%)}
   .au-social{display:grid;grid-template-columns:1fr 1fr;gap:var(--nyx-s3)}
   @media(max-width:820px){.au{grid-template-columns:1fr}.au-brand{display:none}}
 </style>
 </head>
-<body class="nyx nyx-reset">
+<body class="nyx nyx-reset site">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.5l2 12.5h11l2-9H6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"/></symbol>
+  </defs>
+</svg>
 
 <div class="au">
-  <aside class="au-brand nyx-aurora">
-    <a href="../index.html" class="nyx-flex nyx-items-center nyx-gap-2" style="font-family:var(--nyx-font-display);font-weight:800;font-size:var(--nyx-fs-lg)"><span style="width:30px;height:30px;border-radius:8px;background:linear-gradient(120deg,var(--nyx-accent),var(--nyx-accent-2));display:grid;place-items:center;color:#fff">N</span> Nyx</a>
-    <h1 class="nyx-bigtype nyx-bigtype-sm" style="margin-top:var(--nyx-s6)">Build in the <span class="nyx-gradient-text animated">dark.</span></h1>
-    <p class="nyx-lead nyx-muted" style="max-width:380px;margin-top:var(--nyx-s4)">The dark-mode-native design system — full RTL, Arabic fonts, zero dependencies.</p>
-    <div class="nyx-flex nyx-gap-3 nyx-items-center" style="margin-top:var(--nyx-s6)">
-      <span class="nyx-avatar" style="width:32px;height:32px;font-size:12px">A</span><span class="nyx-avatar" style="width:32px;height:32px;font-size:12px">B</span><span class="nyx-avatar" style="width:32px;height:32px;font-size:12px">C</span>
-      <span class="nyx-caption">Joined by 12,000+ developers</span>
+  <aside class="au-brand">
+    <a class="site-logo" href="../index.html"><img src="../assets/logo-white.png" alt="Nyx" width="68" height="20" /></a>
+    <div>
+      <h1 class="nyx-display">Sign-in and sign-up template</h1>
+      <p>One page with both forms, native validation and light and dark themes. It mirrors for Arabic when you set dir="rtl".</p>
     </div>
+    <ul class="au-used" aria-label="Components used on this page">
+      <li><a href="../docs/docs.html#/tabs"><span>Tabs</span><span class="nyx-code">nyx-tabs</span></a></li>
+      <li><a href="../docs/docs.html#/inputs"><span>Inputs</span><span class="nyx-code">nyx-input</span></a></li>
+      <li><a href="../docs/docs.html#/buttons"><span>Buttons</span><span class="nyx-code">nyx-btn</span></a></li>
+      <li><a href="../docs/docs.html#/dropdown"><span>Dropdown</span><span class="nyx-code">nyx-dropdown</span></a></li>
+    </ul>
   </aside>
 
   <main class="au-form">
@@ -41,15 +62,15 @@
         <h2 class="nyx-h2" id="authTitle">Welcome back</h2>
         <div class="nyx-flex nyx-items-center nyx-gap-2">
           <div class="nyx-dropdown">
-            <button class="nyx-btn nyx-btn-ghost nyx-btn-sm" data-nyx-toggle="dropdown" aria-haspopup="true">Templates ▾</button>
+            <button class="nyx-btn nyx-btn-ghost nyx-btn-sm" data-nyx-toggle="dropdown" aria-haspopup="true">Templates <svg class="ico ico-sm" aria-hidden="true"><use href="#i-chevron"/></svg></button>
             <div class="nyx-dropdown-menu" style="inset-inline-start:auto;inset-inline-end:0">
-              <a class="nyx-dropdown-item" href="dashboard.html">▦ Dashboard</a>
-              <a class="nyx-dropdown-item" href="checkout.html">🛒 Checkout</a>
-              <a class="nyx-dropdown-item" href="pricing.html">💳 Pricing</a>
-              <a class="nyx-dropdown-item" href="auth.html">🔐 Auth</a>
+              <a class="nyx-dropdown-item" href="dashboard.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-grid"/></svg> Dashboard</a>
+              <a class="nyx-dropdown-item" href="checkout.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-cart"/></svg> Checkout</a>
+              <a class="nyx-dropdown-item" href="pricing.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-card"/></svg> Pricing</a>
+              <a class="nyx-dropdown-item" href="auth.html"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-lock"/></svg> Auth</a>
             </div>
           </div>
-          <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" onclick="Nyx.toggleTheme()" aria-label="Toggle theme">◐</button>
+          <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" onclick="Nyx.toggleTheme()" aria-label="Toggle theme"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-contrast"/></svg></button>
         </div>
       </div>
 
@@ -60,13 +81,13 @@
 
       <div class="au-social" style="margin-bottom:var(--nyx-s4)">
         <button class="nyx-btn nyx-btn-glass">Google</button>
-        <button class="nyx-btn nyx-btn-glass"> Apple</button>
+        <button class="nyx-btn nyx-btn-glass">Apple</button>
       </div>
       <div class="nyx-divider">or</div>
 
       <!-- sign in -->
       <div class="nyx-tab-panel active" data-nyx-panel="in">
-        <form onsubmit="Nyx.toast('Signed in ✓','success');return false">
+        <form onsubmit="Nyx.toast('Signed in','success');return false">
           <div class="nyx-stack">
             <div><label class="nyx-label">Email</label><input class="nyx-input" type="email" placeholder="you@company.com" required aria-label="email"></div>
             <div><label class="nyx-label">Password</label><input class="nyx-input" type="password" placeholder="••••••••" required aria-label="password"></div>
@@ -81,7 +102,7 @@
 
       <!-- sign up -->
       <div class="nyx-tab-panel" data-nyx-panel="up">
-        <form onsubmit="Nyx.toast('Account created 🎉','success');return false">
+        <form onsubmit="Nyx.toast('Account created','success');return false">
           <div class="nyx-stack">
             <div><label class="nyx-label">Full name</label><input class="nyx-input" placeholder="Jane Doe" required aria-label="name"></div>
             <div><label class="nyx-label">Email</label><input class="nyx-input" type="email" placeholder="you@company.com" required aria-label="email"></div>

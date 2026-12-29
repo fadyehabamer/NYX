@@ -8,19 +8,15 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
-<meta name="theme-color" content="#0b0b0f" />
+<meta name="theme-color" content="#000000" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../fonts/thmanyah.css" />
 <link rel="stylesheet" href="../src/nyx.css" />
+<link rel="stylesheet" href="../assets/site.css" />
 <style>
   html{scroll-behavior:smooth}
-  .ico{width:20px;height:20px;display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-  .ico-sm{width:16px;height:16px}
-  .lp-logo{display:inline-flex;align-items:center;line-height:0}
-  .lp-logo .lp-wordmark{height:24px;width:auto;display:block}
-  [data-theme="light"] .lp-logo .lp-wordmark{filter:invert(1)}
 
   /* ---- article shell ---- */
   .art{max-width:740px;margin-inline:auto;padding-block:var(--nyx-s7)}
@@ -31,21 +27,19 @@
   .art-author{display:flex;align-items:center;gap:10px}
   .art-author b{font-weight:600}
   .art-author span{display:block;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
-  .art-author .nyx-avatar{display:inline-flex;align-items:center;justify-content:center;line-height:1;font-family:var(--nyx-font-display);font-weight:700;color:#fff}
+  .art-author .nyx-avatar{font-family:var(--nyx-font-display)}
   .art-meta{display:flex;align-items:center;gap:var(--nyx-s4);color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm)}
   .art-meta .mi{display:inline-flex;align-items:center;gap:6px}
   .art-cover{height:clamp(220px,38vw,360px);border-radius:var(--nyx-radius-xl);border:1px solid var(--nyx-border);margin-block:var(--nyx-s7);display:grid;place-items:center}
-  .art-cover .tag{font-family:var(--nyx-font-mono);font-size:var(--nyx-fs-xs);color:var(--nyx-text-muted);background:color-mix(in srgb,var(--nyx-bg) 70%,transparent);border:1px solid var(--nyx-border);padding:4px 12px;border-radius:var(--nyx-radius-full);backdrop-filter:blur(6px)}
 
   /* ---- long-form body in Thmanyah Serif Text ---- */
   .art-body{font-family:'Thmanyah Serif Text',serif;font-size:1.18rem;line-height:2;color:var(--nyx-text)}
   .art-body > p{margin-bottom:var(--nyx-s5)}
-  .art-body > p:first-of-type::first-letter{font-family:var(--nyx-font-ar-display);font-size:3.4em;line-height:.8;float:inline-start;margin-inline-end:.12em;margin-top:.06em;color:var(--nyx-accent)}
   .art-body h2{font-family:var(--nyx-font-ar-display);font-weight:700;font-size:clamp(1.5rem,3.4vw,2rem);line-height:1.4;margin:var(--nyx-s7) 0 var(--nyx-s4)}
   .art-body ul{margin:0 0 var(--nyx-s5);padding-inline-start:1.4em;display:flex;flex-direction:column;gap:var(--nyx-s2)}
   .art-body ul li{padding-inline-start:.2em}
-  .art-body ul li::marker{color:var(--nyx-accent-2)}
-  .pullquote{margin:var(--nyx-s7) 0;padding-inline-start:var(--nyx-s5);border-inline-start:3px solid var(--nyx-accent);font-family:var(--nyx-font-ar-display);font-weight:400;font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.6;color:var(--nyx-text)}
+  .art-body ul li::marker{color:var(--nyx-text-muted)}
+  .pullquote{margin:var(--nyx-s7) 0;padding-inline-start:var(--nyx-s5);border-inline-start:1px solid var(--nyx-text-muted);font-family:var(--nyx-font-ar-display);font-weight:400;font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.6;color:var(--nyx-text)}
   figure{margin:var(--nyx-s7) 0}
   figure .fig-img{height:240px;border-radius:var(--nyx-radius-lg);border:1px solid var(--nyx-border)}
   figcaption{margin-top:var(--nyx-s3);text-align:center;color:var(--nyx-text-muted);font-size:var(--nyx-fs-sm);font-family:var(--nyx-font-ar)}
@@ -59,7 +53,7 @@
   @media(max-width:780px){.rel-grid{grid-template-columns:1fr}.art-meta{display:none}}
 </style>
 </head>
-<body class="nyx nyx-reset">
+<body class="nyx nyx-reset site">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -67,16 +61,18 @@
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
   <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></symbol>
 </defs></svg>
 
 <!-- ===================== NAVBAR ===================== -->
-<nav class="nyx-navbar">
+<nav class="nyx-navbar site-nav">
   <div class="nyx-flex nyx-items-center nyx-gap-4">
-    <a class="lp-logo" href="../index.ar.html"><img class="lp-wordmark" src="../assets/logo-white.png" alt="نيكس" width="82" height="24" /></a>
-    <span class="nyx-badge nyx-badge-info hide-sm">المجلّة</span>
+    <a class="site-logo" href="../index.ar.html"><img src="../assets/logo-white.png" alt="نيكس" width="68" height="20" /></a>
+    <span class="site-ver" style="font-family:inherit">المجلّة</span>
   </div>
   <div class="nyx-flex nyx-items-center nyx-gap-4">
-    <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" onclick="Nyx.toggleTheme()" aria-label="تبديل السمة" title="تبديل السمة">◐</button>
+    <button class="nyx-btn nyx-btn-icon nyx-btn-ghost" onclick="Nyx.toggleTheme()" aria-label="تبديل السمة" title="تبديل السمة"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-contrast"/></svg></button>
     <a class="nyx-btn nyx-btn-primary nyx-btn-sm" href="../index.ar.html">اشترك</a>
   </div>
 </nav>
@@ -103,13 +99,13 @@
         </div>
         <div class="nyx-flex nyx-gap-2">
           <button class="nyx-btn nyx-btn-icon nyx-btn-ghost nyx-btn-sm" aria-label="حفظ"><svg class="ico ico-sm"><use href="#i-bookmark"/></svg></button>
-          <button class="nyx-btn nyx-btn-icon nyx-btn-ghost nyx-btn-sm" onclick="Nyx.toast('تم نسخ الرابط ✓','success')" aria-label="مشاركة"><svg class="ico ico-sm"><use href="#i-share"/></svg></button>
+          <button class="nyx-btn nyx-btn-icon nyx-btn-ghost nyx-btn-sm" onclick="Nyx.toast('تم نسخ الرابط','success')" aria-label="مشاركة"><svg class="ico ico-sm"><use href="#i-share"/></svg></button>
         </div>
       </div>
     </header>
 
     <!-- cover art via a Nyx background, no external image -->
-    <div class="art-cover nyx-bg-mesh nyx-bg-noise"><span class="tag">العمق المضيء · Luminous Depth</span></div>
+    <div class="art-cover nyx-bg-dots" aria-hidden="true"></div>
 
     <div class="art-body">
       <p>حين نفتح تطبيقاً ليلاً، لا نريد شاشةً تصرخ في وجوهنا بالأبيض الناصع. نريد سطحاً هادئاً تنبثق منه العناصر المهمّة كأنّها مضاءة من الداخل. هذه هي الفكرة التي يقوم عليها «العمق المضيء»: بدل أن نُسقط الظلال على خلفيةٍ فاتحة، نجعل الضوء نفسه هو بطل المشهد على قماشةٍ داكنة.</p>
@@ -139,7 +135,7 @@
 
       <div class="art-chart">
         <div class="nyx-card">
-          <div class="nyx-flex nyx-justify-between nyx-items-center"><h3 class="nyx-h4" style="margin:0">القرّاء أسبوعياً</h3><span class="nyx-badge nyx-badge-success">▲ ١٢٪</span></div>
+          <div class="nyx-flex nyx-justify-between nyx-items-center"><h3 class="nyx-h4" style="margin:0">القرّاء أسبوعياً</h3><span class="nyx-badge nyx-badge-success">+١٢٪</span></div>
           <div class="nyx-chart-bars" style="--nyx-chart-h:140px;margin-top:var(--nyx-s5)">
             <div class="nyx-bar" style="--nyx-bar:38" data-label="أحد" data-val="٣٨"></div>
             <div class="nyx-bar" style="--nyx-bar:52" data-label="إثن" data-val="٥٢"></div>
@@ -156,7 +152,7 @@
 
       <div class="art-code">
         <div class="nyx-code-block">
-          <div class="nyx-code-bar"><span class="nyx-dot r"></span><span class="nyx-dot y"></span><span class="nyx-dot g"></span><span class="nyx-code-name">index.html</span><button class="nyx-code-copy" data-nyx-copy aria-label="نسخ" style="width:auto;padding:0 10px;font-size:11px;font-family:var(--nyx-font-mono)">نسخ</button></div>
+          <div class="nyx-code-bar"><span class="nyx-code-name">index.html</span><button class="nyx-code-copy" data-nyx-copy aria-label="نسخ" style="width:auto;padding:0 10px;font-size:11px;font-family:var(--nyx-font-mono)">نسخ</button></div>
           <pre dir="ltr"><code><span class="nyx-tok-comment">&lt;!-- خلفية مضيئة جاهزة --&gt;</span>
 <span class="nyx-tok-tag">&lt;section</span> <span class="nyx-tok-attr">class</span>=<span class="nyx-tok-str">"nyx-bg-mesh"</span><span class="nyx-tok-tag">&gt;</span>
   <span class="nyx-tok-tag">&lt;h1</span> <span class="nyx-tok-attr">class</span>=<span class="nyx-tok-str">"nyx-bigtype"</span><span class="nyx-tok-tag">&gt;</span>مضاءٌ من الداخل<span class="nyx-tok-tag">&lt;/h1&gt;</span>
@@ -165,7 +161,7 @@
       </div>
 
       <div class="nyx-alert nyx-alert-info" style="margin-block:var(--nyx-s6)">
-        <span class="nyx-alert-icon">ℹ️</span>
+        <span class="nyx-alert-icon"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-info"/></svg></span>
         <div>هذه الصفحة نموذجٌ كامل من نيكس — فعّلت خطّ «ثمانية» عبر <span class="nyx-code" dir="ltr">data-font="thmanyah"</span> على عنصر <span class="nyx-code" dir="ltr">&lt;html&gt;</span> فحسب.</div>
       </div>
 
@@ -176,12 +172,12 @@
 
     <section>
       <div class="rel-grid">
-        <a href="#"><div class="nyx-card nyx-card-interactive"><div class="rel-cover nyx-bg-gradient"></div><h3 class="nyx-h4">نظام الألوان الرمزي</h3><p class="nyx-caption">كيف يعيد متغيّرٌ واحد تلوين الواجهة بأكملها.</p></div></a>
+        <a href="#"><div class="nyx-card nyx-card-interactive"><div class="rel-cover nyx-bg-grid"></div><h3 class="nyx-h4">نظام الألوان الرمزي</h3><p class="nyx-caption">كيف يعيد متغيّرٌ واحد تلوين الواجهة بأكملها.</p></div></a>
         <a href="#"><div class="nyx-card nyx-card-interactive"><div class="rel-cover nyx-bg-dots"></div><h3 class="nyx-h4">الحركة المتزنة</h3><p class="nyx-caption">رسوم دخولٍ تحترم تفضيل تقليل الحركة.</p></div></a>
-        <a href="#"><div class="nyx-card nyx-card-interactive"><div class="rel-cover nyx-bg-beams"></div><h3 class="nyx-h4">الزجاج والعمق</h3><p class="nyx-caption">طبقاتٌ شفّافة تمنح الإحساس بالبُعد.</p></div></a>
+        <a href="#"><div class="nyx-card nyx-card-interactive"><div class="rel-cover nyx-bg-squares"></div><h3 class="nyx-h4">الزجاج والعمق</h3><p class="nyx-caption">طبقاتٌ شفّافة تمنح الإحساس بالبُعد.</p></div></a>
       </div>
       <div class="nyx-flex nyx-justify-center" style="margin-top:var(--nyx-s6)">
-        <a class="nyx-btn nyx-btn-secondary" href="../index.ar.html">عُد إلى الرئيسية <svg class="ico ico-sm"><use href="#i-arrow"/></svg></a>
+        <a class="nyx-btn nyx-btn-secondary" href="../index.ar.html">عُد إلى الرئيسية <svg class="ico ico-sm ico-flip"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
 
@@ -190,7 +186,7 @@
 
 <footer>
   <div class="nyx-container">
-    <div class="foot-bottom">صُنع بـ <span class="nyx-gradient-text" style="font-weight:700">نيكس</span> · الخطّ العربي © <a href="https://font.thmanyah.com/" target="_blank" rel="noopener" style="color:var(--nyx-text);text-decoration:underline;text-underline-offset:2px"><b>ثمانية</b></a> · رخصة MIT.</div>
+    <div class="foot-bottom">صُنع بـ نيكس · الخطّ العربي © <a href="https://font.thmanyah.com/" target="_blank" rel="noopener" style="color:var(--nyx-text);text-decoration:underline;text-underline-offset:2px"><b>ثمانية</b></a> · رخصة MIT.</div>
   </div>
 </footer>
 
