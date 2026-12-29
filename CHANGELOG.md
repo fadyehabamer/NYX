@@ -65,6 +65,9 @@ The first npm release since 1.0.3; it also contains everything listed under 1.1.
   `nyx:stepper-change` event.
 
 ### Fixed
+- **The logo was missing on the npm page.** The README used relative image paths, which npm
+  resolves against the current repository, so moving the files broke the published page. The
+  README now uses full image addresses.
 - **`dist/nyx.min.css` lost every descendant combinator before a pseudo-class.** The
   minifier trimmed whitespace around `:` to compress `min-width: 640px`, but `:` also
   begins every pseudo-class — so `body.nyx :focus-visible` shipped as
