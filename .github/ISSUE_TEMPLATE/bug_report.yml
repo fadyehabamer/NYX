@@ -34,7 +34,7 @@ body:
     id: version
     attributes:
       label: Nyx version
-      placeholder: e.g. 1.1.0 (or "main")
+      placeholder: e.g. 1.2.0 (or "main")
     validations:
       required: true
   - type: dropdown

@@ -1,5 +1,5 @@
 /*!
- * Nyx — runtime · v1.1.0 · MIT License
+ * Nyx — runtime · v1.2.0 · MIT License
  * Zero dependencies. UMD: window.Nyx (or CommonJS export).
  *
  * Declarative API (no JS to write):
@@ -2502,7 +2502,7 @@
   }
 
   return {
-    version: '1.1.0',
+    version: '1.2.0',
     init, destroy, toast,
     openModal, openDrawer, close, closeAll,
     togglePopover, openCommandPalette, closeCommandPalette,

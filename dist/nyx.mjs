@@ -1,4 +1,4 @@
-/*! Nyx v1.1.0 · MIT · ESM (default export → Nyx) */
+/*! Nyx v1.2.0 · MIT · ESM (default export → Nyx) */
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
   try {
@@ -3375,7 +3375,7 @@ var require_nyx = __commonJS({
         else init();
       }
       return {
-        version: "1.1.0",
+        version: "1.2.0",
         init,
         destroy,
         toast,

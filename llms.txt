@@ -1,4 +1,4 @@
-# nyx-css (Nyx) v1.1.0
+# nyx-css (Nyx) v1.2.0
 
 > A zero-dependency CSS & JS component framework with Luminous Depth — light & dark themes, fully themeable via CSS variables, with first-class RTL and Arabic typography.
 

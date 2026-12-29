@@ -1,6 +1,6 @@
 {
   "name": "nyx-css",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A zero-dependency CSS & JS component framework with Luminous Depth — light & dark themes, fully themeable via CSS variables, with first-class RTL and Arabic typography.",
   "keywords": [
     "css",
@@ -65,6 +65,11 @@
     "src/nyx.js",
     "src/nyx.d.ts",
     "dist/",
+    "nyx.css",
+    "nyx.js",
+    "nyx.min.css",
+    "nyx.min.js",
+    "components/",
     "MIGRATION.md",
     "tools/migrate.js",
     "fonts/",
@@ -79,7 +84,9 @@
     "build": "node build.js",
     "build:check": "node build.js && git add -A -N && git diff --exit-code",
     "migrate": "node tools/migrate.js",
-    "test": "node --test"
+    "test": "node --test",
+    "prepack": "node tools/legacy-paths.js",
+    "postpack": "node tools/legacy-paths.js --clean"
   },
   "devDependencies": {
     "esbuild": "^0.28.1",

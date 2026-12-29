@@ -7,8 +7,8 @@ Security fixes go into the latest minor release of Nyx 1.x. `package.json` on
 
 | Version | Supported | Notes |
 | ------- | --------- | ----- |
-| 1.1.x   | Yes       | Current release line (`main`). |
-| 1.0.x   | Yes, until 1.1.0 is on npm | 1.0.3 is the latest version on npm. After 1.1.0 is published, fixes land in 1.1.x only. |
+| 1.2.x   | Yes       | Current release line (`main`). |
+| 1.0.x   | Yes, until 1.2.0 is on npm | 1.0.3 is the latest version on npm. After 1.2.0 is published, fixes land in 1.2.x only. |
 | < 1.0   | No        | No versions before 1.0.0 were published. |
 
 ## Reporting a vulnerability
