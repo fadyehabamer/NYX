@@ -1,5 +1,5 @@
 /*!
- * Nyx — runtime · v1.2.0 · MIT License
+ * Nyx — runtime · v1.3.0 · MIT License
  * Zero dependencies. UMD: window.Nyx (or CommonJS export).
  *
  * Declarative API (no JS to write):
@@ -90,6 +90,19 @@
   // on unmount, and the reason repeated mount/unmount cycles no longer accumulate timers.
   const TEARDOWN = '_nyxTeardown';
   function onTeardown(node, fn) { (node[TEARDOWN] || (node[TEARDOWN] = [])).push(fn); }
+  // addEventListener that destroy() can undo. Behaviours wire their elements through this:
+  // clearing the init guards while the old listeners stayed bound made the next init()
+  // double them, so a toggle fired twice and cancelled itself out.
+  function listen(node, type, fn, opts, owner) {
+    node.addEventListener(type, fn, opts);
+    onTeardown(owner || node, () => node.removeEventListener(type, fn, opts));
+  }
+  // e.target, or the root element when an event is dispatched on document itself (no closest()).
+  function targetOf(e) { return e.target && e.target.closest ? e.target : docEl; }
+  // Arabic-Indic and Persian digits as typed on Arabic and Persian keyboards, in Western form.
+  function latinDigits(v) {
+    return String(v).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0);
+  }
   function destroy(root) {
     if (!hasDOM) return;
     const scope = root ? el(root) : doc;
@@ -97,6 +110,7 @@
     const nodes = $$('*', scope);
     if (scope.nodeType === 1) nodes.push(scope);                 // the root itself, when it is an element
     nodes.forEach(n => {
+      if (n._nyxUnfloat) n._nyxUnfloat();                       // a menu destroyed while open still holds window listeners
       const fns = n[TEARDOWN];
       if (fns) { for (let i = 0; i < fns.length; i++) { try { fns[i](); } catch (e) {} } }
       Object.keys(n).forEach(k => { if (k.indexOf('_nyx') === 0) { try { delete n[k]; } catch (e) { n[k] = undefined; } } });
@@ -143,7 +157,7 @@
   /* ---------- shared backdrop (auto-created) ---------- */
   let _backdrop = null;
   function backdrop() {
-    if (!_backdrop) {
+    if (!_backdrop || !_backdrop.isConnected) {                  // also rebuilt when a router swapped <body>
       _backdrop = doc.createElement('div');
       _backdrop.className = 'nyx-overlay';
       _backdrop.setAttribute('data-nyx-backdrop', '');
@@ -152,14 +166,36 @@
     }
     return _backdrop;
   }
-  function lockScroll(on) { doc.body.style.overflow = on ? 'hidden' : ''; }
+  let _pageOverflow = null;                                     // the page's own inline value while the lock is held
+  function lockScroll(on) {
+    const st = doc.body.style;
+    if (on) { if (_pageOverflow === null) _pageOverflow = st.overflow || ''; st.overflow = 'hidden'; }
+    else if (_pageOverflow !== null) { st.overflow = _pageOverflow; _pageOverflow = null; }
+  }
 
   /* ---------- focus management (trap + restore) ---------- */
   let _lastFocus = null;
   const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-  function focusables(c) { return $$(FOCUSABLE, c).filter(e => e.offsetWidth > 0 || e.offsetHeight > 0 || e === doc.activeElement); }
-  function currentOverlay() { return $('.nyx-modal.open') || $('.nyx-sheet.open') || $('.nyx-drawer.open') || $('.nyx-command-palette.open'); }
-  function releaseFocus() { const l = _lastFocus; _lastFocus = null; if (l && l.focus) setTimeout(() => { try { l.focus(); } catch (e) {} }, 0); }
+  function focusables(c) { return $$(FOCUSABLE, c).filter(e => (e.offsetWidth > 0 || e.offsetHeight > 0 || e === doc.activeElement) && getComputedStyle(e).visibility !== 'hidden'); }
+  const OPEN_OVERLAYS = '.nyx-modal.open, .nyx-drawer.open, .nyx-sheet.open, .nyx-command-palette.open';
+  let _openSeq = 0;
+  const _openedAt = new WeakMap(), _openers = new WeakMap();    // overlay → open order · element focused before it opened
+  function currentOverlay() {                                   // the most recently opened one
+    return $$(OPEN_OVERLAYS).reduce((top, n) => (!top || (_openedAt.get(n) || 0) >= (_openedAt.get(top) || 0)) ? n : top, null);
+  }
+  function trackOpen(n) {
+    _openedAt.set(n, ++_openSeq); _openers.set(n, doc.activeElement);
+    if (!_lastFocus) _lastFocus = doc.activeElement;
+  }
+  function focusSoon(n) { if (n && n.focus) setTimeout(() => { try { n.focus({ preventScroll: true }); } catch (e) {} }, 0); }
+  function releaseFocus() { const l = _lastFocus; _lastFocus = null; focusSoon(l); }
+  // After an overlay closed: hand the page back, or hand focus to the overlay underneath.
+  function settleOverlays(closed) {
+    const top = currentOverlay();
+    if (top) { const back = closed && _openers.get(closed); if (back && top.contains(back)) focusSoon(back); return; }
+    if (_backdrop) _backdrop.classList.remove('open');
+    lockScroll(false); clearInert(); releaseFocus();
+  }
 
   /* ---------- overlays: modal + drawer + sheet ---------- */
   let _uid = 0;                                                 // unique-id seed for aria wiring
@@ -169,12 +205,18 @@
   // SPA renders into — got its own ancestor inerted and became unfocusable while openModal
   // had already moved focus into it and locked scroll. That is a keyboard trap, and the
   // wrapper case is the normal one.
+  // Layers that sit above every overlay and must keep working while one is open.
+  const TOP_LAYER = '.nyx-toast-wrap, .nyx-snackbar-wrap, .nyx-lightbox, .nyx-context-menu, .nyx-tour-overlay';
   function applyInert(keep) {
-    const live = $$('.nyx-modal.open, .nyx-drawer.open, .nyx-sheet.open, .nyx-command-palette.open');
+    const live = $$(OPEN_OVERLAYS);
     if (keep && live.indexOf(keep) < 0) live.push(keep);         // the caller's overlay may not be .open yet
     $$('body > *').forEach(n => {
-      if (n === _backdrop) return;
-      if (live.some(o => n === o || n.contains(o))) return;      // an overlay, or an ancestor of one
+      if (n === _backdrop || n.matches(TOP_LAYER)) return;
+      if (live.some(o => n === o || n.contains(o))) {            // an overlay, or an ancestor of one
+        // opened over another overlay: the first one had marked it as background
+        if (n.hasAttribute('data-nyx-inert')) { n.removeAttribute('inert'); n.removeAttribute('data-nyx-inert'); }
+        return;
+      }
       if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); n.setAttribute('data-nyx-inert', ''); }
     });
   }
@@ -206,9 +248,10 @@
   function overlayType(n) { return n.classList.contains('nyx-drawer') ? 'drawer' : (n.classList.contains('nyx-sheet') ? 'sheet' : 'modal'); }
   function openModal(target) {
     const m = el(target); if (!m) return;
+    if (m.classList.contains('open') && _openedAt.has(m)) return; // already open
     const type = overlayType(m);
     if (!emitBefore(m, 'nyx:' + type + '-before-show')) return; // cancelable — preventDefault() aborts the open
-    if (!_lastFocus) _lastFocus = doc.activeElement;
+    trackOpen(m);
     backdrop().classList.add('open');
     m.classList.add('open');
     dialogSemantics(m); applyInert(m);
@@ -220,13 +263,14 @@
   const openDrawer = openModal;
 
   function close(target) {
-    const t = el(target); if (!t) return;
+    const t = el(target); if (!t || !t.classList.contains('open')) return;
+    if (t.classList.contains('nyx-command-palette')) { closeCommandPalette(); return; }
     const type = overlayType(t);
     if (!emitBefore(t, 'nyx:' + type + '-before-hide')) return; // cancelable — preventDefault() keeps it open
     t.classList.remove('open');
     t.dispatchEvent(new CustomEvent('nyx:' + type + '-hide', { bubbles: true }));
     afterTransition(t, () => t.dispatchEvent(new CustomEvent('nyx:' + type + '-hidden', { bubbles: true })));
-    if (!currentOverlay()) { if (_backdrop) _backdrop.classList.remove('open'); lockScroll(false); clearInert(); releaseFocus(); }
+    settleOverlays(t);
   }
   function closeAll() {
     $$('.nyx-modal.open, .nyx-drawer.open, .nyx-sheet.open').forEach(n => {
@@ -237,7 +281,12 @@
       afterTransition(n, () => n.dispatchEvent(new CustomEvent('nyx:' + type + '-hidden', { bubbles: true })));
     });
     closeCommandPalette();
-    if (!currentOverlay()) { if (_backdrop) _backdrop.classList.remove('open'); lockScroll(false); clearInert(); releaseFocus(); }
+    settleOverlays();
+  }
+
+  // Hiding a menu that holds focus drops it on <body>; hand it to the trigger instead.
+  function refocusTrigger(panel, trigger) {
+    if (panel && trigger && panel.contains(doc.activeElement)) trigger.focus({ preventScroll: true });
   }
 
   /* ---------- popover ---------- */
@@ -261,6 +310,7 @@
     } else {
       if (p.classList.contains('open')) {
         if (!emitBefore(p, 'nyx:popover-before-hide')) return;    // cancelable
+        refocusTrigger(p.querySelector('.nyx-pop'), p.querySelector('[data-nyx-toggle="popover"]'));
         p.classList.remove('open');
         const fl = floatFor(p); if (fl) floatClose(fl.floating);
         p.dispatchEvent(new CustomEvent('nyx:popover-hide', { bubbles: true }));
@@ -346,7 +396,7 @@
     const side0 = parts[0], align = parts[1];
     const offset = opts.offset != null ? opts.offset : 8;
     const pad = opts.padding != null ? opts.padding : 8;
-    const rtl = docEl.getAttribute('dir') === 'rtl';
+    const rtl = isRtl(a);
     f.style.position = 'fixed';
     // neutralize the resting stylesheet offsets (e.g. .nyx-pop's bottom/inset-inline/margin-inline) so
     // the fixed box isn't over-constrained — we drive it purely with top/left below.
@@ -427,6 +477,7 @@
     if (willOpen === isOpen) return;
     if (!emitBefore(dd, willOpen ? 'nyx:dropdown-before-show' : 'nyx:dropdown-before-hide')) return; // cancelable
     if (willOpen) closeDropdowns(dd);
+    else refocusTrigger(dd.querySelector('.nyx-dropdown-menu'), dd.querySelector('[data-nyx-toggle="dropdown"]'));
     dd.classList.toggle('open', willOpen);
     const fl = floatFor(dd); if (fl) { if (willOpen) floatOpen(fl.anchor, fl.floating, fl.placement); else floatClose(fl.floating); }
     const tg = dd.querySelector('[data-nyx-toggle="dropdown"]'); if (tg) tg.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
@@ -439,7 +490,7 @@
   function paletteEl() { return $('.nyx-command-palette'); }
   function openCommandPalette() {
     const cp = paletteEl(); if (!cp) return;
-    if (!_lastFocus) _lastFocus = doc.activeElement;
+    if (!cp.classList.contains('open')) trackOpen(cp);
     cp.classList.add('open'); applyInert(cp); lockScroll(true);
     const inp = cp.querySelector('input');
     if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => { inp.focus(); }, 60); }
@@ -449,8 +500,8 @@
     const cp = paletteEl(); if (cp && cp.classList.contains('open')) {
       cp.classList.remove('open');
       cp.dispatchEvent(new CustomEvent('nyx:palette-hide', { bubbles: true }));
+      settleOverlays(cp);
     }
-    if (!currentOverlay()) { lockScroll(false); clearInert(); releaseFocus(); }
   }
   /* wire the command palette: live filtering + combobox keyboard nav + ARIA */
   function initPalette(root) {
@@ -472,12 +523,12 @@
         if (it) { it.classList.add('active'); it.setAttribute('aria-selected', 'true'); input.setAttribute('aria-activedescendant', it.id); it.scrollIntoView({ block: 'nearest' }); }
         else input.removeAttribute('aria-activedescendant');
       }
-      input.addEventListener('input', () => {
+      listen(input, 'input', () => {
         const q = input.value.trim().toLowerCase();
         items.forEach(it => { it.style.display = (!q || it.textContent.toLowerCase().includes(q)) ? '' : 'none'; });
         setActive(visible()[0] || null);
       });
-      input.addEventListener('keydown', e => {
+      listen(input, 'keydown', e => {
         const vis = visible(); if (!vis.length) return;
         const cur = vis.indexOf(cp.querySelector('.nyx-cp-item.active'));
         if (e.key === 'ArrowDown') { e.preventDefault(); setActive(vis[(cur + 1) % vis.length]); }
@@ -491,6 +542,12 @@
 
   /* ---------- toast ---------- */
   const ICONS = { info: 'ℹ️', success: '✅', warning: '⚠️', danger: '⛔' };
+  function removeAfterExit(n) {                                  // the timeout covers pages whose CSS drops the exit animation
+    let timer = 0;
+    const gone = () => { clearTimeout(timer); n.remove(); };
+    n.classList.add('nyx-out');
+    n.addEventListener('animationend', gone); timer = setTimeout(gone, 600);
+  }
   function toastWrap(pos) {                                     // one wrap per corner (data-pos)
     pos = pos || 'bottom-right';
     let w = $('.nyx-toast-wrap[data-pos="' + pos + '"]');
@@ -514,7 +571,7 @@
     const txt = doc.createElement('span'); txt.textContent = message; body.appendChild(txt);
     t.appendChild(body);
     let timer;
-    function dismiss() { clearTimeout(timer); t.classList.add('nyx-out'); t.addEventListener('animationend', () => { t.remove(); }); }
+    function dismiss() { clearTimeout(timer); removeAfterExit(t); }
     if (o.action) {                                            // action button (e.g. Undo)
       const b = doc.createElement('button'); b.type = 'button'; b.className = 'nyx-toast-action';
       b.textContent = o.action.label || o.action;
@@ -542,7 +599,7 @@
     const s = doc.createElement('div'); s.className = 'nyx-snackbar'; s.setAttribute('role', 'status');
     const msg = doc.createElement('span'); msg.className = 'nyx-snackbar-msg'; msg.textContent = message; s.appendChild(msg);
     let timer;
-    function dismiss() { clearTimeout(timer); s.classList.add('nyx-out'); s.addEventListener('animationend', () => { s.remove(); }); }
+    function dismiss() { clearTimeout(timer); removeAfterExit(s); }
     if (opts.action) {
       const b = doc.createElement('button'); b.type = 'button'; b.className = 'nyx-snackbar-action'; b.textContent = opts.action;
       b.addEventListener('click', () => { if (opts.onAction) opts.onAction(); dismiss(); });
@@ -555,7 +612,7 @@
   }
 
   /* ---------- confirm dialog → Promise<boolean> ---------- */
-  function htmlEsc(s) { const d = doc.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function htmlEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
   function confirmDialog(message, opts) {
     opts = opts || {};
     return new Promise(resolve => {
@@ -570,31 +627,49 @@
         '<button class="nyx-btn nyx-btn-primary" data-act="ok"' + (opts.danger ? ' style="background:linear-gradient(120deg,var(--nyx-danger),color-mix(in srgb,var(--nyx-danger) 65%,#000))"' : '') + '>' + htmlEsc(opts.confirmText || 'Confirm') + '</button>' +
         '</div></div>';
       doc.body.appendChild(modal);
-      const bd = backdrop(); bd.classList.add('open'); lockScroll(true);
+      _openedAt.set(modal, ++_openSeq);
+      backdrop().classList.add('open'); applyInert(modal); lockScroll(true);
+      let settled = false;
       function done(val) {
+        if (settled) return; settled = true;
         modal.classList.remove('open');
-        if (!$('.nyx-modal.open')) bd.classList.remove('open');
-        lockScroll(false); doc.removeEventListener('keydown', onKey);
+        doc.removeEventListener('keydown', onKey, true);
+        settleOverlays(modal);                                   // an overlay underneath keeps its backdrop and scroll lock
         setTimeout(() => { modal.remove(); }, 250);
         if (prevFocus && prevFocus.focus && doc.contains(prevFocus)) { try { prevFocus.focus(); } catch (e) {} }
         resolve(val);
       }
-      function onKey(e) { if (e.key === 'Escape') done(false); }
+      // Capture phase, and only while on top: Escape must not also close the modal that asked.
+      function onKey(e) {
+        if (e.key !== 'Escape' || currentOverlay() !== modal) return;
+        e.preventDefault(); e.stopPropagation(); done(false);
+      }
+      modal.addEventListener('nyx:modal-hide', () => done(false));  // Nyx.closeAll() / close(): settle, never hang
       modal.addEventListener('click', e => {
         if (e.target === modal) { done(false); return; }
         const a = e.target.closest('[data-act]'); if (a) done(a.getAttribute('data-act') === 'ok');
       });
-      doc.addEventListener('keydown', onKey);
+      doc.addEventListener('keydown', onKey, true);
       const f = modal.querySelector('[data-act="ok"]'); if (f) setTimeout(() => { f.focus(); }, 60);
     });
   }
 
   /* ---------- tabs / pills ---------- */
+  // Panels that belong to one tab group. Numbered keys repeat in nested groups and sibling
+  // groups share a parent, so matching every [data-nyx-panel] in reach blanked theirs too.
+  function groupPanels(group) {
+    const scope = group.parentElement || doc;
+    const keys = $$('[data-nyx-tab]', group).map(t => t.getAttribute('data-nyx-tab'));
+    const mine = p => keys.indexOf(p.getAttribute('data-nyx-panel')) >= 0;
+    return $$('[data-nyx-panel]', scope).filter(p => {
+      const outer = p.parentElement && p.parentElement.closest('[data-nyx-panel]');
+      return mine(p) && !(outer && outer !== scope && scope.contains(outer) && mine(outer));
+    });
+  }
   function activateTab(btn) {
     const group = btn.closest('[data-nyx-tabs]'); if (!group) return;
     const key = btn.getAttribute('data-nyx-tab');
     if (!emitBefore(btn, 'nyx:tab-before-show')) return;         // cancelable — preventDefault() blocks the switch
-    const scope = group.parentElement || doc;
     let activePanel = null;
     $$('[data-nyx-tab]', group).forEach(b => {
       const on = b === btn;
@@ -602,7 +677,7 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.setAttribute('tabindex', on ? '0' : '-1');
     });
-    $$('[data-nyx-panel]', scope).forEach(p => {
+    groupPanels(group).forEach(p => {
       const show = p.getAttribute('data-nyx-panel') === key;
       p.classList.toggle('active', show);
       if (show) activePanel = p;
@@ -625,6 +700,7 @@
       $$('[data-nyx-toggle="collapse"].active', acc).forEach(h => {  // close each sibling with its trigger, atomically
         const c = el(h.getAttribute('data-nyx-target'));
         if (!c || c === t || !c.classList.contains('open')) return;
+        if (c.contains(trigger) || h.closest('[data-nyx-accordion]') !== acc) return;   // our own panel, or a nested accordion's
         if (!emitBefore(c, 'nyx:collapse-before-hide')) return;   // a sibling may refuse to close (cancelable)
         c.classList.remove('open');
         h.classList.remove('active'); h.setAttribute('aria-expanded', 'false');
@@ -682,6 +758,7 @@
   }
   function carouselSet(car, i, slides) {
     slides = slides || $$('.nyx-slide', car);
+    if (!slides[i]) return;                                      // a bad data-nyx-slide-to must not blank the carousel
     const oldActive = slides.findIndex(s => s.classList.contains('active'));
     if (oldActive !== i && !car.dispatchEvent(new CustomEvent('nyx:before-slide', { bubbles: true, cancelable: true, detail: { index: i, from: oldActive } }))) return; // cancelable
     slides.forEach((s, n) => { s.classList.toggle('active', n === i); });
@@ -698,18 +775,19 @@
       if (slides.length && !slides.some(s => s.classList.contains('active'))) slides[0].classList.add('active');
       car.setAttribute('role', 'region'); car.setAttribute('aria-roledescription', 'carousel');
       if (!car.hasAttribute('tabindex')) car.setAttribute('tabindex', '0');
-      car.addEventListener('keydown', e => {
-        const rtl = docEl.getAttribute('dir') === 'rtl';            // arrows follow reading direction
+      listen(car, 'keydown', e => {
+        if (e.target.closest('input,textarea,select,[contenteditable]')) return;   // the caret needs its arrows
+        const rtl = isRtl(car);                                     // arrows follow reading direction
         if (e.key === 'ArrowLeft') { carouselStep(car, rtl ? 'next' : 'prev'); e.preventDefault(); }
         else if (e.key === 'ArrowRight') { carouselStep(car, rtl ? 'prev' : 'next'); e.preventDefault(); }
       });
       let x0 = null;                                              // pointer swipe
-      car.addEventListener('pointerdown', e => { x0 = e.clientX; });
-      car.addEventListener('pointerup', e => {
+      listen(car, 'pointerdown', e => { x0 = e.clientX; });
+      listen(car, 'pointerup', e => {
         if (x0 == null) return; const dx = e.clientX - x0; x0 = null;
-        if (Math.abs(dx) > 40) carouselStep(car, (dx < 0) !== (docEl.getAttribute('dir') === 'rtl') ? 'next' : 'prev');
+        if (Math.abs(dx) > 40) carouselStep(car, (dx < 0) !== isRtl(car) ? 'next' : 'prev');
       });
-      car.addEventListener('pointercancel', () => { x0 = null; });
+      listen(car, 'pointercancel', () => { x0 = null; });
       if (car.hasAttribute('data-autoplay')) {
         // autoplay (opt-in)
         const ms = parseInt(car.getAttribute('data-interval'), 10) || 5000;
@@ -717,12 +795,12 @@
         const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
         // `dead` makes the stop stick: the hover/focus handlers below call play() on
         // mouseleave, which used to resurrect autoplay after dispose().
-        const play = () => { if (dead) return; stop(); timer = setInterval(() => { carouselStep(car, 'next'); }, ms); };
+        const play = () => { if (dead || prefersReducedMotion()) return; stop(); timer = setInterval(() => { carouselStep(car, 'next'); }, ms); };
         car._nyxCarStop = () => { dead = true; stop(); };
         onTeardown(car, car._nyxCarStop);
         if (car.getAttribute('data-pause-hover') !== 'false') {
-          car.addEventListener('mouseenter', stop); car.addEventListener('mouseleave', play);
-          car.addEventListener('focusin', stop); car.addEventListener('focusout', play);
+          listen(car, 'mouseenter', stop); listen(car, 'mouseleave', play);
+          listen(car, 'focusin', stop); listen(car, 'focusout', play);
         }
         play();
       }
@@ -732,18 +810,19 @@
   /* ---------- stepper (number spinbutton) ---------- */
   function stepperUnit(inp) { const s = parseFloat(inp.getAttribute('step')); return isNaN(s) || s <= 0 ? 1 : s; }
   function stepperSet(inp, v, delta) {                           // clamp, write, sync aria, emit
-    const min = inp.hasAttribute('min') ? parseFloat(inp.getAttribute('min')) : -Infinity;
-    const max = inp.hasAttribute('max') ? parseFloat(inp.getAttribute('max')) : Infinity;
-    v = Math.max(min, Math.min(max, v));
-    if (String(v) === inp.value && !delta) return;               // no-op on an unchanged commit
+    v = Math.max(numAttr(inp.getAttribute('min'), -Infinity), Math.min(numAttr(inp.getAttribute('max'), Infinity), v));
+    // aria-valuenow holds the last committed value; inp.value alone can't tell, a typed one is already there
+    if (String(v) === inp.value && !delta && inp.getAttribute('aria-valuenow') === String(v)) return;
     inp.value = v;
     inp.setAttribute('aria-valuenow', String(v));
     inp.dispatchEvent(new CustomEvent('nyx:stepper-change', { bubbles: true, detail: { value: v, delta: delta || 0 } }));
   }
+  function decimals(n) { const t = String(n), i = t.indexOf('.'); return i < 0 ? 0 : t.length - i - 1; }
   function stepperBy(inp, dir) {
+    if (inp.disabled || inp.readOnly) return;
     let v = parseFloat(inp.value); if (isNaN(v)) v = 0;
     const u = stepperUnit(inp), before = inp.value;
-    stepperSet(inp, v + dir * u, dir * u);
+    stepperSet(inp, +(v + dir * u).toFixed(Math.max(decimals(v), decimals(u))), dir * u);   // 0.2 + 0.1 is 0.3 here
     if (inp.value === before) return;
     // Programmatic value changes fire no events — notify listeners (forms,
     // frameworks, validation) exactly as if the user had typed the value.
@@ -762,12 +841,12 @@
       if (inp.hasAttribute('min')) inp.setAttribute('aria-valuemin', inp.getAttribute('min'));
       if (inp.hasAttribute('max')) inp.setAttribute('aria-valuemax', inp.getAttribute('max'));
       const v0 = parseFloat(inp.value); if (!isNaN(v0)) inp.setAttribute('aria-valuenow', String(v0));
-      inp.addEventListener('keydown', e => {
+      listen(inp, 'keydown', e => {
         if (e.key === 'ArrowUp') { e.preventDefault(); stepperBy(inp, 1); }
         else if (e.key === 'ArrowDown') { e.preventDefault(); stepperBy(inp, -1); }
       });
-      inp.addEventListener('change', () => { const n = parseFloat(inp.value); if (!isNaN(n)) stepperSet(inp, n, 0); });  // clamp typed input
-      $$('button', wrap).forEach(b => { if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', b.getAttribute('data-nyx-step') === 'dec' ? 'Decrease' : 'Increase'); });
+      listen(inp, 'change', () => { const n = parseFloat(inp.value); if (!isNaN(n)) stepperSet(inp, n, 0); });  // clamp typed input
+      $$('button', wrap).forEach(b => { if (!b.hasAttribute('type')) b.setAttribute('type', 'button'); if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', b.getAttribute('data-nyx-step') === 'dec' ? 'Decrease' : 'Increase'); });
     });
   }
   /* ---------- watermark ---------- */
@@ -819,9 +898,9 @@
         wrap.appendChild(box);
       }
       colorSet(wrap, normHex(sw && sw.value) || normHex(tx && tx.value) || '#6c63ff');
-      if (sw) sw.addEventListener('input', () => { const h = normHex(sw.value); if (h) colorSet(wrap, h, 'swatch'); });
-      if (tx) tx.addEventListener('input', () => { const h = normHex(tx.value); if (h) colorSet(wrap, h, 'hex'); else tx.classList.add('is-invalid'); });
-      wrap.addEventListener('click', e => { const d = e.target.closest('.nyx-color-dot'); if (d) { const h = normHex(d.getAttribute('data-color')); if (h) colorSet(wrap, h); } });
+      if (sw) listen(sw, 'input', () => { const h = normHex(sw.value); if (h) colorSet(wrap, h, 'swatch'); });
+      if (tx) listen(tx, 'input', () => { const h = normHex(tx.value); if (h) colorSet(wrap, h, 'hex'); else tx.classList.add('is-invalid'); });
+      listen(wrap, 'click', e => { const d = e.target.closest('.nyx-color-dot'); if (d) { const h = normHex(d.getAttribute('data-color')); if (h) colorSet(wrap, h); } });
     });
   }
 
@@ -852,18 +931,19 @@
         let start = 0, base = 0;
         const onMove = e => {
           let delta = (vert ? e.clientY : e.clientX) - start;
-          if (!vert && docEl.getAttribute('dir') === 'rtl') delta = -delta;      // first pane sits on the right in RTL
+          if (!vert && isRtl(split)) delta = -delta;      // first pane sits on the right in RTL
           emit(splitApply(split, prev, base + delta));
         };
-        const onUp = () => { split.classList.remove('nyx-dragging'); doc.removeEventListener('pointermove', onMove); doc.removeEventListener('pointerup', onUp); };
-        bar.addEventListener('pointerdown', e => {
+        const onUp = () => { split.classList.remove('nyx-dragging'); doc.removeEventListener('pointermove', onMove); doc.removeEventListener('pointerup', onUp); doc.removeEventListener('pointercancel', onUp); };
+        onTeardown(bar, onUp);
+        listen(bar, 'pointerdown', e => {
           e.preventDefault();
           start = vert ? e.clientY : e.clientX; base = size();
           split.classList.add('nyx-dragging');
-          doc.addEventListener('pointermove', onMove); doc.addEventListener('pointerup', onUp);
+          doc.addEventListener('pointermove', onMove); doc.addEventListener('pointerup', onUp); doc.addEventListener('pointercancel', onUp);
         });
-        bar.addEventListener('keydown', e => {
-          const rtl = !vert && docEl.getAttribute('dir') === 'rtl';
+        listen(bar, 'keydown', e => {
+          const rtl = !vert && isRtl(split);
           const dec = vert ? 'ArrowUp' : (rtl ? 'ArrowRight' : 'ArrowLeft');
           const inc = vert ? 'ArrowDown' : (rtl ? 'ArrowLeft' : 'ArrowRight');
           if (e.key !== dec && e.key !== inc) return;
@@ -888,10 +968,11 @@
       sentinel.setAttribute('aria-hidden', 'true');
       sentinel.style.cssText = 'height:0;margin:0;padding:0;border:0;visibility:hidden;pointer-events:none';
       node.parentNode.insertBefore(sentinel, node);
+      const stick = Math.max(0, Math.round(parseFloat(getComputedStyle(node).top) || 0));   // it sticks here, not at 0
       const io = new IntersectionObserver(entries => {
-        const en = entries[0];
-        node.classList.toggle('is-pinned', en.intersectionRatio < 1 && en.boundingClientRect.top < 0);
-      }, { threshold: [1] });
+        const en = entries[entries.length - 1];
+        node.classList.toggle('is-pinned', en.intersectionRatio < 1 && en.boundingClientRect.top < stick);
+      }, { threshold: [1], rootMargin: -stick + 'px 0px 0px 0px' });
       io.observe(sentinel);
       // The sentinel is injected as a sibling, so removing the affix element alone would
       // orphan it in the DOM with a live observer still pointed at it.
@@ -908,6 +989,7 @@
     window.removeEventListener('scroll', t.reflow, true);
     doc.removeEventListener('keydown', t.onKey, true);
     if (t.overlay) t.overlay.remove();
+    if (t.back && t.back.focus && doc.contains(t.back)) t.back.focus({ preventScroll: true });
     docEl.dispatchEvent(new CustomEvent('nyx:tour-end', { bubbles: true, detail: { reason: reason || 'done', index: t.i } }));
   }
   function tourRender(scroll) {
@@ -930,6 +1012,7 @@
     pop.querySelector('.nyx-tour-step').textContent = (t.i + 1) + ' / ' + t.steps.length;
     pop.querySelector('[data-nyx-tour-back]').style.visibility = t.i > 0 ? 'visible' : 'hidden';
     pop.querySelector('[data-nyx-tour-next]').textContent = t.i === t.steps.length - 1 ? t.opts.doneText : t.opts.nextText;
+    if (!scroll) return;                                         // a reflow, not a step change
     docEl.dispatchEvent(new CustomEvent('nyx:tour-step', { bubbles: true, detail: { index: t.i, step: step } }));
   }
   function tourGo(n) {
@@ -937,6 +1020,7 @@
     if (n < 0) return;
     if (n >= t.steps.length) { tourEnd('done'); return; }
     t.i = n; tourRender(true);
+    const next = t.pop.querySelector('[data-nyx-tour-next]'); if (!t.pop.contains(doc.activeElement) || t.i === 0) next.focus({ preventScroll: true });
   }
   function tourStart(steps, opts) {
     steps = (steps || []).filter(Boolean);
@@ -949,21 +1033,20 @@
     const pop = doc.createElement('div'); pop.className = 'nyx-tour-pop';
     pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-live', 'polite'); pop.setAttribute('aria-label', opts.label || 'Product tour');
     pop.innerHTML =
-      '<button type="button" class="nyx-btn nyx-btn-icon nyx-btn-ghost nyx-btn-sm" data-nyx-tour-skip aria-label="' + (opts.skipText || 'End tour') + '" style="position:absolute;top:6px;inset-inline-end:6px">✕</button>' +
+      '<button type="button" class="nyx-btn nyx-btn-icon nyx-btn-ghost nyx-btn-sm" data-nyx-tour-skip aria-label="' + htmlEsc(opts.skipText || 'End tour') + '" style="position:absolute;top:6px;inset-inline-end:6px">✕</button>' +
       '<div class="nyx-tour-pop-title"></div><div class="nyx-tour-pop-text"></div>' +
       '<div class="nyx-tour-pop-foot"><span class="nyx-tour-step"></span><div class="nyx-tour-actions">' +
-      '<button type="button" class="nyx-btn nyx-btn-ghost nyx-btn-sm" data-nyx-tour-back>' + opts.backText + '</button>' +
+      '<button type="button" class="nyx-btn nyx-btn-ghost nyx-btn-sm" data-nyx-tour-back>' + htmlEsc(opts.backText) + '</button>' +
       '<button type="button" class="nyx-btn nyx-btn-primary nyx-btn-sm" data-nyx-tour-next></button>' +
       '</div></div>';
     overlay.appendChild(spot); overlay.appendChild(pop);
     doc.body.appendChild(overlay);
     const onKey = e => {                                        // arrows navigate; buttons/Enter handle themselves (no double-advance)
       if (e.key === 'Escape') { e.preventDefault(); tourEnd('skipped'); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); tourGo(_tour.i + 1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); tourGo(_tour.i - 1); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); tourGo(_tour.i + ((e.key === 'ArrowRight') !== isRtl(pop) ? 1 : -1)); }
     };
     const reflow = () => tourRender(false);                      // keep spot/pop aligned on scroll/resize (no re-scroll → no loop)
-    _tour = { steps: steps, opts: opts, i: 0, overlay: overlay, spot: spot, pop: pop, onKey: onKey, reflow: reflow };
+    _tour = { steps: steps, opts: opts, i: 0, overlay: overlay, spot: spot, pop: pop, onKey: onKey, reflow: reflow, back: doc.activeElement };
     pop.addEventListener('click', e => {
       if (e.target.closest('[data-nyx-tour-next]')) tourGo(_tour.i + 1);
       else if (e.target.closest('[data-nyx-tour-back]')) tourGo(_tour.i - 1);
@@ -974,6 +1057,7 @@
     doc.addEventListener('keydown', onKey, true);
     docEl.dispatchEvent(new CustomEvent('nyx:tour-start', { bubbles: true, detail: { steps: steps.length } }));
     tourRender(true);
+    pop.querySelector('[data-nyx-tour-next]').focus({ preventScroll: true });
     return { next: () => tourGo(_tour ? _tour.i + 1 : 0), prev: () => tourGo(_tour ? _tour.i - 1 : 0), stop: () => tourEnd('stopped') };
   }
   function collectTourSteps(scope) {                              // gather [data-nyx-tour-step] elements, ordered by their numeric value then DOM
@@ -1005,6 +1089,12 @@
   }
 
   /* ---------- sortable tables ---------- */
+  // Numeric only when the cell holds one number (currency, %, a unit). parseFloat alone read
+  // every 2026 date as 2026 and called them equal; those now fall through to natural order.
+  function sortNumber(text) {
+    const t = text.replace(/−/g, '-').replace(/[$€£¥%,٬\s]/g, '');
+    return /^[+-]?(\d+\.?\d*|\.\d+)\D*$/.test(t) ? parseFloat(t) : NaN;
+  }
   function initSortable(table) {
     if (table._nyxSort) return; table._nyxSort = true;
     const tbody = table.tBodies[0]; if (!tbody) return;
@@ -1014,11 +1104,10 @@
       th.setAttribute('tabindex', '0'); th.setAttribute('role', 'columnheader'); th.setAttribute('aria-sort', 'none');
       function doSort() {
         const rows = Array.prototype.slice.call(tbody.rows);
+        const text = r => { const c = r.cells[col]; return c ? latinDigits(c.innerText != null ? c.innerText : c.textContent).trim() : ''; };
         rows.sort((a, b) => {
-          const x = (a.cells[col] ? a.cells[col].innerText : '').replace(/[$,%]/g, '').trim();
-          const y = (b.cells[col] ? b.cells[col].innerText : '').replace(/[$,%]/g, '').trim();
-          const nx = parseFloat(x), ny = parseFloat(y);
-          const cmp = (!isNaN(nx) && !isNaN(ny)) ? nx - ny : x.localeCompare(y);
+          const x = text(a), y = text(b), nx = sortNumber(x), ny = sortNumber(y);
+          const cmp = (!isNaN(nx) && !isNaN(ny)) ? nx - ny : x.localeCompare(y, undefined, { numeric: true });
           return asc ? cmp : -cmp;
         });
         rows.forEach(r => { tbody.appendChild(r); });
@@ -1026,26 +1115,27 @@
         th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
         asc = !asc;
       }
-      th.addEventListener('click', doSort);
-      th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSort(); } });
+      listen(th, 'click', doSort);
+      listen(th, 'keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSort(); } });
     });
   }
 
   /* ---------- delegated clicks ---------- */
   /* ---------- copy-to-clipboard (data-nyx-copy) ---------- */
   function fallbackCopy(text) {
-    const ta = doc.createElement('textarea');
+    const back = doc.activeElement, ta = doc.createElement('textarea');
     ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.pointerEvents = 'none';
     doc.body.appendChild(ta); ta.focus(); ta.select();
     try { doc.execCommand('copy'); } catch (e) {}
     doc.body.removeChild(ta);
+    if (back && back.focus) back.focus({ preventScroll: true });
   }
   function copyCode(btn) {
     const sel = btn.getAttribute('data-nyx-copy');
     const src = sel ? el(sel) : btn.closest('.nyx-code-block');
     if (!src) return;
     const codeEl = src.matches && src.matches('code') ? src : (src.querySelector('code') || src);
-    const text = (codeEl.innerText || codeEl.textContent || '').replace(/\n+$/, '');
+    const text = (/^(INPUT|TEXTAREA|SELECT)$/.test(codeEl.tagName) ? codeEl.value : codeEl.innerText || codeEl.textContent || '').replace(/\n+$/, '');
     function done() {
       btn.classList.add('copied');
       const isRtl = doc.documentElement.getAttribute('dir') === 'rtl';
@@ -1072,16 +1162,46 @@
     } else { fallbackCopy(text); done(); }
   }
 
+  /* ---------- transient widgets: outside click + Escape ---------- */
+  const OPEN_WIDGETS = '.nyx-combobox.open, .nyx-multiselect.open, .nyx-datepicker.open, .nyx-fab.open, .nyx-context-menu.open';
+  function closeWidget(w) {                                     // keeps the control's announced state in step with the class
+    w.classList.remove('open');
+    const ctl = w.querySelector('.nyx-fab-btn, [role="combobox"]');
+    if (ctl) { ctl.setAttribute('aria-expanded', 'false'); ctl.removeAttribute('aria-activedescendant'); }
+  }
+  function closeTransient(except) {                             // everything open that does not contain `except`
+    const outside = n => !except || !n.contains(except);
+    $$('.nyx-popover.open').filter(outside).forEach(o => { togglePopover(o, false); });
+    $$('.nyx-dropdown.open').filter(outside).forEach(o => { toggleDropdown(o, false); });
+    $$(OPEN_WIDGETS).filter(outside).forEach(closeWidget);
+  }
+
+  let _pressedOn = null;                                        // where the button went down, for the backdrop test below
+  doc.addEventListener('mousedown', e => { _pressedOn = e.target; }, true);
   doc.addEventListener('click', e => {
+    const t = targetOf(e), pressed = _pressedOn; _pressedOn = null;
     if (e.target && e.target.ownerDocument && !e.target.ownerDocument.contains(e.target)) {
       return;
     }
 
-    const copyBtn = e.target.closest('[data-nyx-copy]');
+    // First, whatever this click goes on to do: most branches below return early, which used to
+    // leave a menu hanging open behind the modal its own item had just opened.
+    closeTransient(t);
+    // .nyx-modal and the palette fill the viewport above the backdrop, so a click "outside" the
+    // box lands on them. A text selection dragged out of the box ends here too: that is no dismissal.
+    if (t.matches('.nyx-modal.open, .nyx-command-palette.open')) { if (!pressed || pressed === t) close(t); return; }
+    const menuItem = t.closest('.nyx-dropdown-item');
+    if (menuItem && menuItem.getAttribute('data-nyx-toggle') !== 'dropdown') {
+      closeDropdowns();
+      const ctx = menuItem.closest('.nyx-context-menu'); if (ctx) closeWidget(ctx);
+    }
+
+    const copyBtn = t.closest('[data-nyx-copy]');
     if (copyBtn) { e.preventDefault(); copyCode(copyBtn); return; }
 
-    const toggle = e.target.closest('[data-nyx-toggle]');
+    const toggle = t.closest('[data-nyx-toggle]');
     if (toggle) {
+      if (toggle.closest('.nyx-command-palette')) closeCommandPalette();
       const kind = toggle.getAttribute('data-nyx-toggle');
       const target = toggle.getAttribute('data-nyx-target');
       if (kind === 'modal') { e.preventDefault(); openModal(target); return; }
@@ -1094,7 +1214,7 @@
     }
     // "closes its overlay" — a dismiss button inside a stacked drawer or modal must not tear
     // down the ones underneath it. Falls back to closeAll() only when it sits outside one.
-    const dis = e.target.closest('[data-nyx-dismiss]');
+    const dis = t.closest('[data-nyx-dismiss]');
     if (dis) {
       e.preventDefault();
       const own = dis.closest('.nyx-modal, .nyx-drawer, .nyx-sheet');
@@ -1102,10 +1222,10 @@
       return;
     }
 
-    const step = e.target.closest('[data-nyx-step]');
+    const step = t.closest('[data-nyx-step]');
     if (step) { stepperAdjust(step); return; }
 
-    const tourBtn = e.target.closest('[data-nyx-tour]');
+    const tourBtn = t.closest('[data-nyx-tour]');
     if (tourBtn) {
       e.preventDefault();
       const sel = tourBtn.getAttribute('data-nyx-tour');
@@ -1114,7 +1234,7 @@
       if (steps.length) tourStart(steps, {});
       return;
     }
-    const tagX = e.target.closest('.nyx-tag-input .nyx-chip-x');
+    const tagX = t.closest('.nyx-tag-input .nyx-chip-x');
     if (tagX) {
       const ch = tagX.closest('.nyx-chip'), ti = tagX.closest('.nyx-tag-input');
       if (ch) ch.remove();
@@ -1122,34 +1242,25 @@
       return;
     }
 
-    const tab = e.target.closest('[data-nyx-tab]');
+    const tab = t.closest('[data-nyx-tab]');
     if (tab) { e.preventDefault(); activateTab(tab); return; }
 
-    const slide = e.target.closest('[data-nyx-slide]');
+    const slide = t.closest('[data-nyx-slide]');
     if (slide) { const car = slide.closest('.nyx-carousel'); if (car) carouselStep(car, slide.getAttribute('data-nyx-slide')); return; }
-    const dot = e.target.closest('[data-nyx-slide-to]');
+    const dot = t.closest('[data-nyx-slide-to]');
     if (dot) { const c2 = dot.closest('.nyx-carousel'); if (c2) carouselSet(c2, +dot.getAttribute('data-nyx-slide-to')); return; }
 
-    const cpItem = e.target.closest('.nyx-command-palette [data-nyx-target]');
+    const cpItem = t.closest('.nyx-command-palette [data-nyx-target]');
     if (cpItem) { closeAll(); const sec = el(cpItem.getAttribute('data-nyx-target')); if (sec) sec.scrollIntoView(); return; }
 
-    const hnode = e.target.closest('.nyx-hierarchy-node.has-kids');
+    const hnode = t.closest('.nyx-hierarchy-node.has-kids');
     if (hnode) { const hli = hnode.closest('li'); if (hli) hli.classList.toggle('nyx-collapsed'); return; }
-    const hitem = e.target.closest('.nyx-hierarchy-cols .nyx-hitem');
+    const hitem = t.closest('.nyx-hierarchy-cols .nyx-hitem');
     if (hitem) { hcolSelect(hitem); return; }
 
-    const fab = e.target.closest('.nyx-fab-btn');
+    const fab = t.closest('.nyx-fab-btn');
     if (fab) { const f = fab.closest('.nyx-fab'); if (f) { fab.setAttribute('aria-expanded', f.classList.toggle('open') ? 'true' : 'false'); } return; }
-    if (e.target.closest('.nyx-to-top')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-
-    if (e.target.closest('.nyx-dropdown-item')) { closeDropdowns(); return; }
-    if (!e.target.closest('.nyx-popover')) $$('.nyx-popover.open').forEach(o => { togglePopover(o, false); });
-    if (!e.target.closest('.nyx-dropdown')) closeDropdowns();
-    if (!e.target.closest('.nyx-combobox')) $$('.nyx-combobox.open').forEach(o => { o.classList.remove('open'); });
-    if (!e.target.closest('.nyx-multiselect')) $$('.nyx-multiselect.open').forEach(o => { o.classList.remove('open'); });
-    if (!e.target.closest('.nyx-datepicker')) $$('.nyx-datepicker.open').forEach(o => { o.classList.remove('open'); });
-    if (!e.target.closest('.nyx-fab')) $$('.nyx-fab.open').forEach(o => { o.classList.remove('open'); });
-    if (!e.target.closest('.nyx-context-menu')) $$('.nyx-context-menu.open').forEach(o => { o.classList.remove('open'); });
+    if (t.closest('.nyx-to-top')) { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
   });
 
   /* ---------- keyboard: ⌘K palette, Tab trap, arrows, Esc ---------- */
@@ -1161,19 +1272,21 @@
     if (e.key === 'Tab') {
       const ov = currentOverlay();
       if (ov) {
-        const f = focusables(ov); if (!f.length) return;
+        const f = focusables(ov), act = doc.activeElement;
         const first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+        if (!first) e.preventDefault();                          // nothing to land on: stay in the dialog
+        else if (e.shiftKey && act === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && act === last) { e.preventDefault(); first.focus(); }
+        else if (!act || act === doc.body) { e.preventDefault(); first.focus(); }   // focus was lost: bring it back in
       }
     }
     /* roving arrows for tabs / nav-pills */
-    const tabEl = e.target.closest('[data-nyx-tab]');
-    if (tabEl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End')) {
+    const tabEl = targetOf(e).closest('[data-nyx-tab]');
+    if (tabEl && /^(Arrow(Right|Left|Up|Down)|Home|End)$/.test(e.key)) {
       const grp = tabEl.closest('[data-nyx-tabs]'); if (grp) {
         e.preventDefault();
         const tabs = $$('[data-nyx-tab]', grp), i = tabs.indexOf(tabEl), n = tabs.length;
-        const to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : e.key === (isRtl(grp) ? 'ArrowLeft' : 'ArrowRight') ? (i + 1) % n : (i - 1 + n) % n;
+        const to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (e.key === 'ArrowDown' || e.key === (isRtl(grp) ? 'ArrowLeft' : 'ArrowRight')) ? (i + 1) % n : (i - 1 + n) % n;
         tabs[to].focus(); activateTab(tabs[to]);
       }
     }
@@ -1187,26 +1300,41 @@
         items[ni < 0 ? 0 : ni].focus();
       }
     }
-    if (e.key === 'Escape') {
-      closeAll(); closeDropdowns();
-      $$('.nyx-popover.open').forEach(o => { togglePopover(o, false); });
-      $$('.nyx-combobox.open, .nyx-multiselect.open, .nyx-datepicker.open, .nyx-fab.open, .nyx-context-menu.open').forEach(o => { o.classList.remove('open'); });
+    // One layer per press: a menu inside a dialog closes first, the dialog on the next Escape.
+    if (e.key === 'Escape' && !e.defaultPrevented) {
+      if ($('.nyx-popover.open, .nyx-dropdown.open, ' + OPEN_WIDGETS)) closeTransient();
+      else if (!$('.nyx-lightbox.open')) closeAll();             // the lightbox closes itself
     }
   });
 
   /* ---------- OTP auto-advance + tag-input add ---------- */
+  function otpFill(otp, from, digits) {                         // one digit per box; each fires input, which advances focus
+    const ins = $$('input', otp), at = ins.indexOf(from);
+    for (let k = 0; k < digits.length && ins[at + k]; k++) {
+      ins[at + k].value = digits[k];
+      ins[at + k].dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+  doc.addEventListener('paste', e => {                          // maxlength="1" would keep only the first digit of the code
+    const t = targetOf(e), otp = t.closest('.nyx-otp');
+    if (!otp || t.tagName !== 'INPUT' || !e.clipboardData) return;
+    const digits = latinDigits(e.clipboardData.getData('text')).replace(/\D/g, '');
+    if (digits) { e.preventDefault(); otpFill(otp, t, digits); }
+  });
   doc.addEventListener('input', e => {
-    const otp = e.target.closest('.nyx-otp');
-    if (otp && e.target.tagName === 'INPUT') {
-      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 1);
-      if (e.target.value) { const ins = $$('input', otp), i = ins.indexOf(e.target); if (ins[i + 1]) ins[i + 1].focus(); }
+    const t = targetOf(e), otp = t.closest('.nyx-otp');
+    if (otp && t.tagName === 'INPUT') {
+      const digits = latinDigits(t.value).replace(/\D/g, '');
+      if (digits.length > 1) { otpFill(otp, t, digits); return; }   // autofill, or typing into a filled box
+      if (t.value !== digits) t.value = digits;
+      if (digits) { const ins = $$('input', otp), i = ins.indexOf(t); if (ins[i + 1]) ins[i + 1].focus(); }
     }
   });
   doc.addEventListener('keydown', e => {
-    const otp = e.target.closest('.nyx-otp');
+    const t = targetOf(e), otp = t.closest('.nyx-otp');
     if (otp && e.key === 'Backspace' && !e.target.value) { const ins = $$('input', otp), i = ins.indexOf(e.target); if (ins[i - 1]) ins[i - 1].focus(); }
-    const ti = e.target.closest('.nyx-tag-input');
-    if (ti && e.target.tagName === 'INPUT' && e.key === 'Enter') {
+    const ti = t.closest('.nyx-tag-input');
+    if (ti && t.tagName === 'INPUT' && e.key === 'Enter' && !e.isComposing) {
       e.preventDefault(); const val = e.target.value.trim(); if (!val) return;
       const chip = doc.createElement('span'); chip.className = 'nyx-chip';
       chip.appendChild(doc.createTextNode(val + ' '));
@@ -1236,12 +1364,12 @@
     if (prefersReducedMotion()) return;
     $$('.nyx-bg-squares, .nyx-spotlight-card', root).filter(e => !e._nyxSq).forEach(e => {
       e._nyxSq = true;
-      e.addEventListener('pointermove', ev => {
+      listen(e, 'pointermove', ev => {
         const r = e.getBoundingClientRect();
         e.style.setProperty('--nyx-mx', (ev.clientX - r.left) + 'px');
         e.style.setProperty('--nyx-my', (ev.clientY - r.top) + 'px');
       }, { passive: true });
-      e.addEventListener('pointerleave', () => {
+      listen(e, 'pointerleave', () => {
         e.style.setProperty('--nyx-mx', '-999px');
         e.style.setProperty('--nyx-my', '-999px');
       });
@@ -1283,7 +1411,10 @@
       const w = doc.createTreeWalker(e, NodeFilter.SHOW_TEXT, null, false);
       const nodes = [];
       let t;
-      while ((t = w.nextNode())) nodes.push(t);
+      while ((t = w.nextNode())) {
+        const p = t.parentElement;
+        if (p && !/^(STYLE|SCRIPT|TEXTAREA|NOSCRIPT)$/.test(p.tagName) && wantsArab(p)) nodes.push(t);   // the nearest setting wins
+      }
       nodes.forEach(n => { if (/[0-9]/.test(n.nodeValue)) n.nodeValue = toArabicNumerals(n.nodeValue); });
     });
   }
@@ -1313,16 +1444,16 @@
         else input.removeAttribute('aria-activedescendant');
       }
       function choose(o) { input.value = o.getAttribute('data-value') || o.textContent.trim(); setOpen(false); input.dispatchEvent(new Event('change', { bubbles: true })); }
-      input.addEventListener('focus', () => { setOpen(true); filter(); });
-      input.addEventListener('input', () => { setOpen(true); filter(); });
-      input.addEventListener('keydown', e => {
+      listen(input, 'focus', () => { setOpen(true); filter(); });
+      listen(input, 'input', () => { setOpen(true); filter(); setActive([], 0); });
+      listen(input, 'keydown', e => {
         const list = vis(), cur = list.indexOf(c.querySelector('.nyx-combobox-opt.active'));
         if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive(list, cur < 0 ? 0 : (cur + 1) % list.length); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(list, cur <= 0 ? list.length - 1 : cur - 1); }
-        else if (e.key === 'Enter') { const a = c.querySelector('.nyx-combobox-opt.active') || list[0]; if (a) { e.preventDefault(); choose(a); } }
-        else if (e.key === 'Escape') { setOpen(false); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); setActive(list, cur <= 0 ? list.length - 1 : cur - 1); }
+        // closed: leave the value alone and let the form have its Enter
+        else if (e.key === 'Enter' && c.classList.contains('open')) { const a = list[cur] || list[0]; if (a) { e.preventDefault(); choose(a); } }
       });
-      c.addEventListener('mousedown', e => {
+      listen(c, 'mousedown', e => {
         const o = e.target.closest('.nyx-combobox-opt'); if (!o) return; e.preventDefault(); choose(o);
       });
     });
@@ -1360,7 +1491,14 @@
       const menu = m.querySelector('.nyx-multiselect-menu');
       const opts = $$('.nyx-multiselect-opt', m);
       if (menu) menu.setAttribute('role', 'listbox'); if (menu) menu.setAttribute('aria-multiselectable', 'true');
-      opts.forEach(o => { o.setAttribute('role', 'option'); o.setAttribute('aria-selected', 'false'); });
+      if (menu) { if (!menu.id) menu.id = 'nyx-ms-' + (++_uid); input.setAttribute('aria-controls', menu.id); }
+      input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'false');
+      opts.forEach(o => { o.setAttribute('role', 'option'); if (!o.id) o.id = 'nyx-mso-' + (++_uid); });
+      function setOpen(on) { m.classList.toggle('open', on); input.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+      function setActive(o) {
+        opts.forEach(x => { x.classList.toggle('active', x === o); });
+        if (o) { input.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); }
+      }
       function valOf(o) { return o.getAttribute('data-value') || o.textContent.trim(); }
       function chipFor(val) {
         // attribute-match, not interpolated selector (injection-safe)
@@ -1389,27 +1527,36 @@
         if (on) addChip(valOf(o), o.textContent.trim()); else removeVal(valOf(o));
         m.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      control.addEventListener('click', e => {
+      opts.forEach(o => {                                        // options preselected in the markup get their chip
+        const on = o.classList.contains('selected');
+        o.setAttribute('aria-selected', on ? 'true' : 'false'); if (on) addChip(valOf(o), o.textContent.trim());
+      });
+      listen(control, 'click', e => {
         const x = e.target.closest('.nyx-chip-x');
         if (x) {
           removeVal(x.closest('.nyx-chip').getAttribute('data-val'));
           m.dispatchEvent(new Event('change', { bubbles: true }));
           return;
         }
-        m.classList.add('open'); if (input) input.focus();
+        setOpen(true); input.focus();
       });
-      if (menu) menu.addEventListener('mousedown', e => {
+      if (menu) listen(menu, 'mousedown', e => {
         const o = e.target.closest('.nyx-multiselect-opt'); if (!o) return; e.preventDefault(); toggle(o);
       });
-      if (input) input.addEventListener('keydown', e => {
+      listen(input, 'keydown', e => {
         if (e.key === 'Backspace' && !input.value) {
           const chips = $$('.nyx-chip', control);
           if (chips.length) {
             removeVal(chips[chips.length - 1].getAttribute('data-val'));
             m.dispatchEvent(new Event('change', { bubbles: true }));
           }
-        } else if (e.key === 'Escape') { m.classList.remove('open'); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); m.classList.add('open'); const f = menu && menu.querySelector('.nyx-multiselect-opt'); if (f) f.scrollIntoView({ block: 'nearest' }); }
+          return;
+        }
+        const list = opts.filter(o => !o.hidden), cur = list.findIndex(o => o.classList.contains('active')), n = list.length;
+        if (!n) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive(list[(cur + 1) % n]); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); setActive(list[cur <= 0 ? n - 1 : cur - 1]); }
+        else if (e.key === 'Enter' && cur >= 0 && m.classList.contains('open')) { e.preventDefault(); toggle(list[cur]); }
       });
     });
   }
@@ -1438,6 +1585,40 @@
   function fmtDate(d, fmt) {
     return (fmt || 'YYYY-MM-DD').replace(/YYYY/g, d.y).replace(/MM/g, pad(d.m + 1)).replace(/DD/g, pad(d.d));
   }
+  function dayAllowed(d, cfg) { return !((cfg.minD && dayCmp(d, cfg.minD) < 0) || (cfg.maxD && dayCmp(d, cfg.maxD) > 0)); }
+  function readDate(v, fmt) {                                   // the inverse of fmtDate → {y,m,d} | null
+    const parts = [], src = fmt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/YYYY|MM|DD/g, k => { parts.push(k); return k === 'YYYY' ? '(\\d{4})' : '(\\d{1,2})'; });
+    const hit = new RegExp('^' + src + '$').exec(latinDigits(v).trim()); if (!hit) return null;
+    const o = {}; parts.forEach((k, i) => { o[k] = +hit[i + 1]; });
+    const d = new Date(o.YYYY, o.MM - 1, o.DD);
+    return d.getMonth() === o.MM - 1 && d.getDate() === o.DD ? { y: o.YYYY, m: o.MM - 1, d: o.DD } : null;
+  }
+  // Repaint a calendar without dropping keyboard focus: innerHTML replaces the focused control.
+  function calPaint(cal, html) {
+    const a = cal.contains(doc.activeElement) ? doc.activeElement : null;
+    const attr = a && ['data-cal', 'data-cal-set', 'data-cal-go'].find(k => a.hasAttribute(k));
+    const again = attr && '[' + attr + '="' + a.getAttribute(attr) + '"]';
+    cal.innerHTML = html;
+    if (a) { const n = (again && $(again, cal)) || $('.day[tabindex="0"]', cal); if (n) n.focus({ preventScroll: true }); }
+  }
+  // One tab stop per month (roving tabindex): arrows move by day and week across months, Enter/Space picks.
+  function calKeys(cal, st, cfg, render) {
+    listen(cal, 'keydown', e => {
+      const day = e.target.closest('.day[data-day]'); if (!day) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); day.click(); return; }
+      const fwd = isRtl(cal) ? -1 : 1, by = { ArrowRight: fwd, ArrowLeft: -fwd, ArrowDown: 7, ArrowUp: -7 }[e.key];
+      if (!by) return;
+      e.preventDefault();
+      const d = new Date(st.y, st.m, +day.getAttribute('data-day') + by), to = { y: d.getFullYear(), m: d.getMonth(), d: d.getDate() };
+      if (!dayAllowed(to, cfg)) return;
+      if (to.y !== st.y || to.m !== st.m) { st.y = to.y; st.m = to.m; render(); }
+      $$('.day[data-day]', cal).forEach(n => {
+        const on = +n.getAttribute('data-day') === to.d;
+        n.setAttribute('tabindex', on ? '0' : '-1'); if (on) n.focus({ preventScroll: true });
+      });
+    });
+  }
   function calMonthHtml(y, m, sel, today, cfg) {
     cfg = cfg || {};
     const ws = cfg.weekStart === 1 ? 1 : 0;
@@ -1460,16 +1641,19 @@
       + '</div><div class="nyx-calendar-grid">';
     dow.forEach(d => { h += '<span class="dow">' + d + '</span>'; });
     for (let i = 0; i < first; i++) h += '<span></span>';
+    const here = x => x && x.y === y && x.m === m && dayAllowed(x, cfg);
+    let stop = here(sel) ? sel.d : here(today) ? today.d : 0;         // the day that takes the tab stop
+    for (let d = 1; d <= days && !stop; d++) if (dayAllowed({ y, m, d }, cfg)) stop = d;
     for (let d = 1; d <= days; d++) {
       const cur = { y, m, d };
-      const dis = (cfg.minD && dayCmp(cur, cfg.minD) < 0) || (cfg.maxD && dayCmp(cur, cfg.maxD) > 0);
+      const dis = !dayAllowed(cur, cfg);
       let s = (sel && sel.y === y && sel.m === m && sel.d === d) ? ' selected' : '';
       if (today && today.y === y && today.m === m && today.d === d) s += ' today';
       if (dis) s += ' disabled';
-      h += '<span class="day' + s + '"' + (dis ? '' : ' data-day="' + d + '"') + '>' + d + '</span>';   // disabled cells have no data-day → not clickable
+      h += '<span class="day' + s + '"' + (dis ? ' aria-disabled="true"' : ' role="button" tabindex="' + (d === stop ? 0 : -1) + '" aria-label="' + d + ' ' + MONTHS[m] + ' ' + y + '" aria-pressed="' + !!(here(sel) && sel.d === d) + '" data-day="' + d + '"') + '>' + d + '</span>';   // disabled cells have no data-day → not clickable
     }
     h += '</div>';
-    if (cfg.footer) h += '<div class="nyx-calendar-foot"><button type="button" data-cal-go="today">Today</button><button type="button" data-cal-go="clear">Clear</button></div>';
+    if (cfg.footer) h += '<div class="nyx-calendar-foot"><button type="button" data-cal-go="today"' + (today && !dayAllowed(today, cfg) ? ' disabled' : '') + '>Today</button><button type="button" data-cal-go="clear">Clear</button></div>';
     return h;
   }
   function initDatepicker(root) {
@@ -1477,21 +1661,43 @@
       dp._nyxDp = true;
       const input = dp.querySelector('input'); if (!input) return;
       let pop = dp.querySelector('.nyx-datepicker-pop');
-      if (!pop) { pop = doc.createElement('div'); pop.className = 'nyx-datepicker-pop'; dp.appendChild(pop); }
+      if (!pop) { pop = doc.createElement('div'); pop.className = 'nyx-datepicker-pop'; dp.appendChild(pop); onTeardown(dp, () => pop.remove()); }
       const cal = doc.createElement('div');cal.className = 'nyx-calendar';pop.appendChild(cal);
+      onTeardown(dp, () => cal.remove());
       const now = new Date(), st = { y: now.getFullYear(), m: now.getMonth(), sel: null, today: { y: now.getFullYear(), m: now.getMonth(), d: now.getDate() } };
       const fmt = dp.getAttribute('data-format') || 'YYYY-MM-DD';
       const cfg = calCfg(dp, true);                                 // datepicker shows the Today/Clear footer
-      function render() { cal.innerHTML = calMonthHtml(st.y, st.m, st.sel, st.today, cfg); }
-      render();
-      input.addEventListener('focus', () => { dp.classList.add('open'); });
-      cal.addEventListener('change', e => {               // month / year dropdowns
+      function render() { calPaint(cal, calMonthHtml(st.y, st.m, st.sel, st.today, cfg)); }
+      function sync() {                                           // follow a prefilled or typed date
+        const d = readDate(input.value, fmt);
+        if (d) { st.y = d.y; st.m = d.m; st.sel = d; } else if (!input.value) st.sel = null;
+        render();
+      }
+      sync();
+      let handBack = false;
+      function shut(byKey) {                                      // from the keyboard, return focus to the field without reopening;
+        const inside = byKey && cal.contains(doc.activeElement);  // a tap must not bring up the on-screen keyboard
+        dp.classList.remove('open');
+        if (inside) { handBack = true; input.focus({ preventScroll: true }); handBack = false; }
+      }
+      listen(input, 'focus', () => { if (!handBack) { sync(); dp.classList.add('open'); } });
+      listen(input, 'click', () => { dp.classList.add('open'); });
+      listen(input, 'change', sync);
+      listen(input, 'keydown', e => {
+        if (e.key !== 'ArrowDown') return;
+        e.preventDefault(); dp.classList.add('open');
+        const d = $('.day[tabindex="0"]', cal); if (d) d.focus({ preventScroll: true });
+      });
+      calKeys(cal, st, cfg, render);
+      listen(dp, 'keydown', e => { if (e.key === 'Escape' && cal.contains(doc.activeElement)) { e.preventDefault(); shut(true); } });
+      listen(dp, 'focusout', e => { if (e.relatedTarget && !dp.contains(e.relatedTarget)) dp.classList.remove('open'); });
+      listen(cal, 'change', e => {               // month / year dropdowns
         const s = e.target.closest('[data-cal-set]'); if (!s) return;
         e.stopPropagation();
         if (s.getAttribute('data-cal-set') === 'year') st.y = +s.value; else st.m = +s.value;
         render();
       });
-      cal.addEventListener('click', e => {
+      listen(cal, 'click', e => {
         const nav = e.target.closest('[data-cal]');
         if (nav) {
           /* render() replaces the clicked button's node; without this the click would
@@ -1506,7 +1712,7 @@
           e.stopPropagation();
           if (go.getAttribute('data-cal-go') === 'today') {
             st.y = st.today.y; st.m = st.today.m; st.sel = { y: st.today.y, m: st.today.m, d: st.today.d };
-            input.value = fmtDate(st.sel, fmt); dp.classList.remove('open');
+            input.value = fmtDate(st.sel, fmt); shut(!e.detail);                                      // detail is 0 for a keyboard click
           } else { st.sel = null; input.value = ''; }
           render(); input.dispatchEvent(new Event('change', { bubbles: true })); return;
         }
@@ -1514,7 +1720,7 @@
         if (day) {
           st.sel = { y: st.y, m: st.m, d: +day.getAttribute('data-day') };
           input.value = fmtDate(st.sel, fmt);
-          dp.classList.remove('open'); render(); input.dispatchEvent(new Event('change', { bubbles: true }));
+          shut(!e.detail); render(); input.dispatchEvent(new Event('change', { bubbles: true }));
         }
       });
     });
@@ -1528,14 +1734,15 @@
       const now = new Date();
       const st = { y: now.getFullYear(), m: now.getMonth(), sel: null, today: { y: now.getFullYear(), m: now.getMonth(), d: now.getDate() } };
       const cfg = calCfg(cal, cal.hasAttribute('data-footer'));     // add data-footer for Today/Clear
-      function render() { cal.innerHTML = calMonthHtml(st.y, st.m, st.sel, st.today, cfg); }
+      function render() { calPaint(cal, calMonthHtml(st.y, st.m, st.sel, st.today, cfg)); }
       render();
-      cal.addEventListener('change', e => {               // month / year dropdowns
+      calKeys(cal, st, cfg, render);
+      listen(cal, 'change', e => {               // month / year dropdowns
         const s = e.target.closest('[data-cal-set]'); if (!s) return;
         if (s.getAttribute('data-cal-set') === 'year') st.y = +s.value; else st.m = +s.value;
         render();
       });
-      cal.addEventListener('click', e => {
+      listen(cal, 'click', e => {
         const nav = e.target.closest('[data-cal]');
         if (nav) {
           st.m += nav.getAttribute('data-cal') === 'next' ? 1 : -1;
@@ -1563,7 +1770,7 @@
 
   /* ---------- Hijri (Umm al-Qura) calendar — data-nyx-calendar="hijri" ---------- */
   function hijriParts(d, loc) {
-    const f = new Intl.DateTimeFormat(loc + '-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+    const f = new Intl.DateTimeFormat(loc + '-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });   // latn: parseInt can't read ٣
     const o = {}; f.formatToParts(d).forEach(p => { if (p.type !== 'literal') o[p.type] = parseInt(p.value, 10); });
     return o;                              // { day, month, year }
   }
@@ -1594,7 +1801,7 @@
         head = new Intl.DateTimeFormat(loc + '-u-ca-islamic-umalqura', { month: 'long', year: 'numeric' }).format(m.day1);
       } catch (e) { cal.innerHTML = '<div class="nyx-caption nyx-muted" style="padding:12px">Hijri calendar not supported in this browser.</div>'; return; }
       const dows = ar ? ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'] : DOW;
-      let h = '<div class="nyx-calendar-head"><button data-cal="prev" aria-label="previous month">‹</button><span>' + head + '</span><button data-cal="next" aria-label="next month">›</button></div><div class="nyx-calendar-grid">';
+      let h = '<div class="nyx-calendar-head"><button type="button" data-cal="prev" aria-label="previous month">‹</button><span>' + head + '</span><button type="button" data-cal="next" aria-label="next month">›</button></div><div class="nyx-calendar-grid">';
       dows.forEach(d => { h += '<span class="dow">' + d + '</span>'; });
       for (let i = 0; i < m.day1.getDay(); i++) h += '<span></span>';
       m.days.forEach(day => {
@@ -1606,7 +1813,7 @@
       cal.innerHTML = h + '</div>';
     }
     render();
-    cal.addEventListener('click', e => {
+    listen(cal, 'click', e => {
       const nav = e.target.closest('[data-cal]');
       if (nav) {
         const m = hijriMonth(anchor, loc);
@@ -1655,7 +1862,7 @@
       let dragging = null;
       function mark() { $$('.nyx-kanban-card', board).forEach(c => { c.setAttribute('draggable', 'true'); }); }
       mark();
-      board.addEventListener('mouseover', e => {
+      listen(board, 'mouseover', e => {
         const card = e.target.closest && e.target.closest('.nyx-kanban-card');
         if (card && card.getAttribute('draggable') !== 'true') {
           card.setAttribute('draggable', 'true');
@@ -1671,19 +1878,19 @@
         });
         return best;
       }
-      board.addEventListener('dragstart', e => {
+      listen(board, 'dragstart', e => {
         const card = e.target.closest('.nyx-kanban-card'); if (!card) return;
         dragging = card; card.classList.add('nyx-dragging');
         e.dataTransfer.effectAllowed = 'move';
         try { e.dataTransfer.setData('text/plain', card.textContent); } catch (x) {}
       });
-      board.addEventListener('dragend', () => {
+      listen(board, 'dragend', () => {
         if (dragging) dragging.classList.remove('nyx-dragging');
         $$('.nyx-kanban-col', board).forEach(col => { col.classList.remove('nyx-drop-over'); });
         if (dragging) dragging.dispatchEvent(new CustomEvent('nyx:kanban-move', { bubbles: true }));
         dragging = null;
       });
-      board.addEventListener('dragover', e => {
+      listen(board, 'dragover', e => {
         if (!dragging) return;
         const col = e.target.closest('.nyx-kanban-col'); if (!col) return;
         e.preventDefault(); e.dataTransfer.dropEffect = 'move';
@@ -1692,7 +1899,7 @@
         if (after == null) col.appendChild(dragging);
         else col.insertBefore(dragging, after);
       });
-      board.addEventListener('drop', e => { if (dragging) e.preventDefault(); });
+      listen(board, 'drop', e => { if (dragging) e.preventDefault(); });
     });
   }
 
@@ -1706,19 +1913,21 @@
       // bound — each closure pinning the detached node for the life of the page.
       const onMove = e => { if (dragging) setPos(e.clientX); };
       const onUp = () => { dragging = false; };
-      c.addEventListener('pointerdown', e => { dragging = true; setPos(e.clientX); e.preventDefault(); });
+      listen(c, 'pointerdown', e => { dragging = true; setPos(e.clientX); e.preventDefault(); });
       window.addEventListener('pointermove', onMove, { passive: true });
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
       onTeardown(c, () => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
       });
     });
   }
 
   /* ---------- splitter: resizable panes (WAI-ARIA window splitter) ---------- */
   function numAttr(v, fb) { var n = parseFloat(v); return isNaN(n) ? fb : n; }
-  function isRtl(node) { var d = node.closest('[dir]'); return !!d && d.getAttribute('dir') === 'rtl'; }
+  function isRtl(node) { var d = node.closest ? node.closest('[dir]') : docEl; return !!d && d.getAttribute('dir') === 'rtl'; }
   function initSplitter(root) {
     $$('[data-nyx-splitter]', root).filter(function (s) { return !s._nyxSplit; }).forEach(function (s) {
       var handle = s.querySelector(':scope > .nyx-split-handle'), pane = s.querySelector(':scope > .nyx-split-pane');
@@ -1741,7 +1950,7 @@
         if (emit) s.dispatchEvent(new CustomEvent('nyx:split', { bubbles: true, detail: { value: value } }));
       }
       set(initial);
-      handle.addEventListener('keydown', function (e) {
+      listen(handle, 'keydown', function (e) {
         // arrows move the line the way they point, so in RTL ArrowLeft grows the (right-hand) first pane
         var grow = vertical ? 'ArrowDown' : (isRtl(s) ? 'ArrowLeft' : 'ArrowRight');
         var shrink = vertical ? 'ArrowUp' : (isRtl(s) ? 'ArrowRight' : 'ArrowLeft');
@@ -1754,22 +1963,22 @@
         if (v == null) return;
         e.preventDefault(); set(v, true);
       });
-      handle.addEventListener('pointerdown', function (e) {
+      listen(handle, 'pointerdown', function (e) {
         if (e.button !== 0) return;
         e.preventDefault(); handle.focus();
         s.classList.add('nyx-resizing');
         try { handle.setPointerCapture(e.pointerId); } catch (x) {}
       });
-      handle.addEventListener('pointermove', function (e) {
+      listen(handle, 'pointermove', function (e) {
         if (!s.classList.contains('nyx-resizing')) return;
         var r = s.getBoundingClientRect();
         var pct = vertical ? (e.clientY - r.top) / r.height : (isRtl(s) ? r.right - e.clientX : e.clientX - r.left) / r.width;
         if (isFinite(pct)) set(pct * 100, true);
       });
       function stop() { s.classList.remove('nyx-resizing'); }
-      handle.addEventListener('pointerup', stop);
-      handle.addEventListener('pointercancel', stop);
-      handle.addEventListener('lostpointercapture', stop);
+      listen(handle, 'pointerup', stop);
+      listen(handle, 'pointercancel', stop);
+      listen(handle, 'lostpointercapture', stop);
     });
   }
 
@@ -1787,7 +1996,7 @@
         if (!b.getAttribute('type')) b.setAttribute('type', 'button');         // never submit a surrounding form
         if (!isOn(b)) b.setAttribute('aria-pressed', 'false');
       });
-      g.addEventListener('click', function (e) {
+      listen(g, 'click', function (e) {
         var b = e.target.closest('button');
         if (!b || b.parentElement !== g || b.disabled) return;
         var on = !isOn(b);
@@ -1796,7 +2005,7 @@
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         g.dispatchEvent(new CustomEvent('nyx:toggle', { bubbles: true, detail: { value: btns().filter(isOn).map(valOf), button: b, pressed: on } }));
       });
-      g.addEventListener('keydown', function (e) {
+      listen(g, 'keydown', function (e) {
         var list = btns().filter(function (o) { return !o.disabled; }), i = list.indexOf(doc.activeElement), n = list.length;
         if (i < 0 || !n) return;
         var next = vertical ? 'ArrowDown' : (isRtl(g) ? 'ArrowLeft' : 'ArrowRight');
@@ -1811,38 +2020,44 @@
   /* ---------- image gallery + lightbox ---------- */
   let _lightbox = null;
   function lightboxEl() {
-    if (_lightbox) return _lightbox;
-    _lightbox = doc.createElement('div');
-    _lightbox.className = 'nyx-lightbox';
-    _lightbox.innerHTML = '<button class="nyx-lightbox-close" aria-label="close">✕</button><button class="nyx-lightbox-prev" aria-label="previous">‹</button><img alt=""><button class="nyx-lightbox-next" aria-label="next">›</button>';
-    doc.body.appendChild(_lightbox);
-    _lightbox._imgs = []; _lightbox._i = 0;
-    const img = _lightbox.querySelector('img');
-    function show(i) { const a = _lightbox._imgs; if (!a.length) return; _lightbox._i = (i + a.length) % a.length; img.src = a[_lightbox._i]; }
-    function hide() { _lightbox.classList.remove('open'); lockScroll(false); }
-    _lightbox._show = show;
-    _lightbox.querySelector('.nyx-lightbox-close').addEventListener('click', hide);
-    _lightbox.querySelector('.nyx-lightbox-prev').addEventListener('click', e => { e.stopPropagation(); show(_lightbox._i - 1); });
-    _lightbox.querySelector('.nyx-lightbox-next').addEventListener('click', e => { e.stopPropagation(); show(_lightbox._i + 1); });
-    _lightbox.addEventListener('click', e => { if (e.target === _lightbox) hide(); });
+    if (_lightbox && _lightbox.isConnected) return _lightbox;
+    const lb = _lightbox = doc.createElement('div');
+    lb.className = 'nyx-lightbox';
+    lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Image viewer');
+    lb.innerHTML = '<button type="button" class="nyx-lightbox-close" aria-label="close">✕</button><button type="button" class="nyx-lightbox-prev" aria-label="previous">‹</button><img alt=""><button type="button" class="nyx-lightbox-next" aria-label="next">›</button>';
+    doc.body.appendChild(lb);
+    lb._imgs = []; lb._i = 0;
+    const img = lb.querySelector('img');
+    function show(i) { const a = lb._imgs; if (!a.length) return; lb._i = (i + a.length) % a.length; img.src = a[lb._i].src; img.alt = a[lb._i].alt; }
+    function hide() {
+      lb.classList.remove('open');
+      if (!currentOverlay()) lockScroll(false);                  // opened from inside a dialog: the dialog still holds the lock
+      focusSoon(lb._back); lb._back = null;
+    }
+    lb._show = show;
+    lb.querySelector('.nyx-lightbox-close').addEventListener('click', hide);
+    lb.querySelector('.nyx-lightbox-prev').addEventListener('click', e => { e.stopPropagation(); show(lb._i - 1); });
+    lb.querySelector('.nyx-lightbox-next').addEventListener('click', e => { e.stopPropagation(); show(lb._i + 1); });
+    lb.addEventListener('click', e => { if (e.target === lb) hide(); });
     doc.addEventListener('keydown', e => {
-      if (!_lightbox.classList.contains('open')) return;
+      if (lb !== _lightbox || !lb.classList.contains('open')) return;
       if (e.key === 'Escape') hide();
-      else if (e.key === 'ArrowRight') show(_lightbox._i + 1);
-      else if (e.key === 'ArrowLeft') show(_lightbox._i - 1);
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') show(lb._i + ((e.key === 'ArrowRight') !== isRtl(lb) ? 1 : -1));
     });
-    return _lightbox;
+    return lb;
   }
   function initLightbox(root) {
     $$('.nyx-gallery', root).filter(g => !g._nyxLb).forEach(g => {
       g._nyxLb = true;
-      g.addEventListener('click', e => {
+      listen(g, 'click', e => {
         const img = e.target.closest('img'); if (!img) return;
         const imgs = $$('img', g);
         const lb = lightboxEl();
-        lb._imgs = imgs.map(im => im.getAttribute('data-full') || im.src);
+        lb._imgs = imgs.map(im => ({ src: im.getAttribute('data-full') || im.src, alt: im.alt }));
         lb._show(imgs.indexOf(img));
+        lb._back = doc.activeElement;
         lb.classList.add('open'); lockScroll(true);
+        lb.querySelector('.nyx-lightbox-close').focus({ preventScroll: true });
       });
     });
   }
@@ -1851,7 +2066,7 @@
   function initVideoFacade(root) {
     $$('.nyx-video[data-embed]', root).filter(v => !v._nyxVid).forEach(v => {
       v._nyxVid = true;
-      v.addEventListener('click', () => {
+      listen(v, 'click', () => {
         if (v.classList.contains('playing')) return;
         // data-embed is page data — on any CMS-backed site it is user-supplied. An <iframe>
         // navigated to a javascript: URL executes in THIS origin, and appending a query
@@ -1866,6 +2081,7 @@
         ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
         ifr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
         ifr.setAttribute('allowfullscreen', '');
+        ifr.title = v.getAttribute('aria-label') || (v.querySelector('img') || {}).alt || 'Video player';
         ifr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
         v.style.height = h + 'px';
         const poster = v.querySelector('img'); if (poster) poster.style.display = 'none';
@@ -1883,12 +2099,13 @@
     $$('.nyx-scroll-progress').forEach(p => { p.style.width = pct + '%'; });
     $$('.nyx-navbar-sticky').forEach(n => { n.classList.toggle('scrolled', sy > 40); });
   }
-  let _tb = null, _tbTimer = null;
-  function topSpan() { if (!hasDOM) return stubNode(); if (!_tb) { _tb = doc.createElement('div'); _tb.className = 'nyx-topbar'; _tb.innerHTML = '<span></span>'; doc.body.appendChild(_tb); } return _tb.firstChild; }
+  let _tb = null, _tbTimer = null, _tbFade = null;              // trickle interval · done()'s pending fade-out
+  function topSpan() { if (!hasDOM) return stubNode(); if (!_tb || !_tb.isConnected) { _tb = doc.createElement('div'); _tb.className = 'nyx-topbar'; _tb.innerHTML = '<span></span>'; doc.body.appendChild(_tb); } return _tb.firstChild; }
+  function progressStop() { clearInterval(_tbTimer); clearTimeout(_tbFade); }   // a stale fade would hide the next run
   const progress = {
-    start: function () { const s = topSpan(); s.style.opacity = '1'; let w = 8; s.style.width = '8%'; clearInterval(_tbTimer); _tbTimer = setInterval(() => { w += (92 - w) * 0.12; s.style.width = w.toFixed(1) + '%'; }, 400); return progress; },
-    set: function (p) { topSpan().style.width = Math.max(0, Math.min(100, p)) + '%'; return progress; },
-    done: function () { clearInterval(_tbTimer); const s = topSpan(); s.style.width = '100%'; setTimeout(() => { s.style.opacity = '0'; setTimeout(() => { s.style.width = '0'; }, 350); }, 220); return progress; }
+    start: function () { progressStop(); const s = topSpan(); s.style.opacity = '1'; let w = 8; s.style.width = '8%'; if (hasDOM) _tbTimer = setInterval(() => { w += (92 - w) * 0.12; s.style.width = w.toFixed(1) + '%'; }, 400); return progress; },
+    set: function (p) { clearTimeout(_tbFade); const s = topSpan(); s.style.opacity = '1'; s.style.width = Math.max(0, Math.min(100, p)) + '%'; return progress; },
+    done: function () { progressStop(); const s = topSpan(); s.style.width = '100%'; _tbFade = setTimeout(() => { s.style.opacity = '0'; _tbFade = setTimeout(() => { s.style.width = '0'; }, 350); }, 220); return progress; }
   };
 
   /* ---------- countdown (Iftar / Suhoor / sale) ---------- */
@@ -1911,7 +2128,7 @@
       else {
         const p = c.getAttribute('data-nyx-countdown').split(':'), now = new Date();
         target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +p[0], +p[1] || 0, 0);
-        if (target < now) target = new Date(target.getTime() + 86400000);   // time-of-day → wrap to tomorrow
+        if (target < now) target.setDate(target.getDate() + 1);   // time-of-day → same clock time tomorrow, across DST too
       }
       c._nyxTarget = target;tickCountdown(c);
       const iv = setInterval(() => {
@@ -1938,7 +2155,8 @@
       function calc() {
         if (!amt) return;
         /* string input → keep digits + a single decimal point only */
-        const clean = amt.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+        const raw = latinDigits(amt.value).replace(/٫/g, '.').replace(/[^\d.]/g, ''), dot = raw.indexOf('.') + 1;
+        const clean = dot ? raw.slice(0, dot) + raw.slice(dot).replace(/\./g, '') : raw;
         if (clean !== amt.value) amt.value = clean;
         const invalid = amt.value !== '' && isNaN(parseFloat(amt.value));
         if (grp) grp.classList.toggle('nyx-invalid', invalid);
@@ -1948,7 +2166,7 @@
         const due = below ? 0 : v * rate;
         if (out) out.textContent = due.toLocaleString(undefined, { maximumFractionDigits: 2 });
       }
-      if (amt) { amt.addEventListener('input', calc); calc(); }
+      if (amt) { listen(amt, 'input', calc); calc(); }
     });
   }
 
@@ -2010,7 +2228,7 @@
       inp.setAttribute('dir', 'ltr'); inp.setAttribute('inputmode', 'numeric');   // ID digits stay LTR even on RTL pages
       const tag = w.querySelector('.nyx-id-type');
       function check(commit) {
-        const d = inp.value.replace(/\D/g, '').slice(0, 10);
+        const d = latinDigits(inp.value).replace(/\D/g, '').slice(0, 10);
         if (d !== inp.value) inp.value = d;                       // keep digits only, cap at 10
         const kind = d.charAt(0) === '1' ? 'citizen' : d.charAt(0) === '2' ? 'resident' : '';
         if (tag) { tag.textContent = kind === 'citizen' ? 'مواطن' : kind === 'resident' ? 'مقيم' : ''; tag.setAttribute('data-kind', kind); }
@@ -2020,8 +2238,8 @@
         w.classList.toggle('is-invalid', bad);
         inp.setAttribute('aria-invalid', bad ? 'true' : 'false');
       }
-      inp.addEventListener('input', () => { check(false); });
-      inp.addEventListener('blur', () => { check(true); });
+      listen(inp, 'input', () => { check(false); });
+      listen(inp, 'blur', () => { check(true); });
       check(false);
     });
   }
@@ -2044,13 +2262,13 @@
   /* Gregorian → Hijri. Pass a Date, or (year, month 1-12, day). Returns {y,m,d,month}. */
   function toHijri(y, m, d) {
     const date = y instanceof Date ? new Date(Date.UTC(y.getFullYear(), y.getMonth(), y.getDate())) : new Date(Date.UTC(y, m - 1, d));
-    const h = _intlHijri(date) || _jdToIs(_gToJD(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()) + 0.5);
+    const h = _intlHijri(date) || _jdToIs(_gToJD(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()) - 0.5);                                   // the civil day starts half a day before its noon JD
     h.month = HIJRI_MONTHS[h.m - 1];
     return h;
   }
   /* Hijri → Gregorian Date (UTC). Tabular seed, refined to official Umm al-Qura when Intl is present. */
   function fromHijri(hy, hm, hd) {
-    const s = _jdToG(Math.floor(_isToJD(hy, hm, hd))), dt = new Date(Date.UTC(s.y, s.m - 1, s.d));
+    const s = _jdToG(Math.floor(_isToJD(hy, hm, hd) + 0.5)), dt = new Date(Date.UTC(s.y, s.m - 1, s.d));
     if (_intlHijri(dt)) {
       // Converge the tabular seed onto the Umm al-Qura calendar. Two things matter here:
       // the mean Hijri year is 354.367 days (354 drifts), and across a year rollover the
@@ -2099,8 +2317,8 @@
         if (greg) greg.value = dt.getUTCFullYear() + '-' + _pad(dt.getUTCMonth() + 1) + '-' + _pad(dt.getUTCDate());
         showOut({ y, m, d });
       }
-      if (greg) greg.addEventListener('change', fromGreg);
-      [hd, hm, hy].forEach(f => { if (f) f.addEventListener('change', fromHij); });
+      if (greg) listen(greg, 'change', fromGreg);
+      [hd, hm, hy].forEach(f => { if (f) listen(f, 'change', fromHij); });
       if (greg && !greg.value) { const t = new Date(); greg.value = t.getFullYear() + '-' + _pad(t.getMonth() + 1) + '-' + _pad(t.getDate()); }
       fromGreg();
     });
@@ -2110,27 +2328,18 @@
   function initTabs(root) {
     $$('[data-nyx-tabs]', root).filter(g => !g._nyxTabs).forEach(g => {
       g._nyxTabs = true; g.setAttribute('role', 'tablist');
-      const tabs = $$('[data-nyx-tab]', g), scope = g.parentElement || doc;
+      const tabs = $$('[data-nyx-tab]', g), panels = groupPanels(g);
       tabs.forEach(t => {
         t.setAttribute('role', 'tab');
         const on = t.classList.contains('active');
         t.setAttribute('aria-selected', on ? 'true' : 'false');
         t.setAttribute('tabindex', on ? '0' : '-1');
-        const key = t.getAttribute('data-nyx-tab'), panel = $('[data-nyx-panel="' + key + '"]', scope);
+        const key = t.getAttribute('data-nyx-tab'), panel = panels.find(p => p.getAttribute('data-nyx-panel') === key);
         if (panel) { panel.setAttribute('role', 'tabpanel'); panel.setAttribute('tabindex', '0'); }
       });
-      g.addEventListener('keydown', e => {              // roving arrow-key focus (WAI-ARIA)
-        const cur = e.target.closest('[data-nyx-tab]'), i = tabs.indexOf(cur); if (i < 0) return;
-        let n = -1;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % tabs.length;
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + tabs.length) % tabs.length;
-        else if (e.key === 'Home') n = 0;
-        else if (e.key === 'End') n = tabs.length - 1;
-        if (n < 0) return;
-        e.preventDefault(); activateTab(tabs[n]); tabs[n].focus();
-      });
       if (g.hasAttribute('data-hash') && location.hash) {       // deep-link: activate tab from #hash
-        const hit = tabs.find(t => '#' + t.getAttribute('data-nyx-tab') === location.hash);
+        let hash = location.hash.slice(1); try { hash = decodeURIComponent(hash); } catch (e) {}   // Arabic keys arrive percent-encoded
+        const hit = tabs.find(t => t.getAttribute('data-nyx-tab') === hash);
         if (hit) activateTab(hit);
       }
     });
@@ -2145,6 +2354,7 @@
         node._nyxH = true; node.classList.add('has-kids');
         const car = doc.createElement('span'); car.className = 'caret'; car.textContent = '▸';
         node.insertBefore(car, node.firstChild);
+        onTeardown(node, () => car.remove());
       }
     });
   }
@@ -2195,7 +2405,7 @@
       function onL() { wrap.setAttribute('data-loaded', 'true'); }
       if (img.complete) { onL(); return; }
       if ('loading' in HTMLImageElement.prototype) {
-        img.addEventListener('load', onL);
+        listen(img, 'load', onL);
       } else {
         if (window.IntersectionObserver) {
           const io = new IntersectionObserver((es, ob) => {
@@ -2203,7 +2413,7 @@
           });
           io.observe(img);
         }
-        img.addEventListener('load', onL);
+        listen(img, 'load', onL);
       }
     });
   }
@@ -2215,14 +2425,14 @@
       const nav = btn.closest('.nyx-nav');
       if (!nav) return;
       const menu = nav.querySelector('.nav-links');
-      btn.addEventListener('click', () => {
+      listen(btn, 'click', () => {
         const open = nav.getAttribute('data-open') === 'true';
         nav.setAttribute('data-open', !open ? 'true' : 'false');
         btn.setAttribute('aria-expanded', !open ? 'true' : 'false');
         if (!open && menu) { const a = menu.querySelector('a'); if(a) a.focus(); }
       });
-      nav.addEventListener('keydown', e => {
-        if (e.key === 'Escape') {
+      listen(nav, 'keydown', e => {
+        if (e.key === 'Escape' && nav.getAttribute('data-open') === 'true') {
           nav.setAttribute('data-open', 'false');
           btn.setAttribute('aria-expanded', 'false');
           btn.focus();
@@ -2236,6 +2446,7 @@
       nav._nyxSlNav = true;
       const ind = doc.createElement('span'); ind.className = 'nyx-nav-indicator';
       nav.appendChild(ind);
+      onTeardown(nav, () => ind.remove());
 
       function update(target) {
         if (!target) {
@@ -2251,12 +2462,13 @@
 
       let active = nav.querySelector('.active');
       if (active) update(active);
+      listen(window, 'resize', () => { update(nav.querySelector('.active')); }, { passive: true }, nav);   // it is placed in px
 
       const selector = nav.getAttribute('data-nyx-slider-nav') || '.nyx-tab, .nyx-btn, .nyx-nav-link, a';
       const items = $$(selector, nav);
       items.forEach(it => {
-        it.addEventListener('mouseenter', () => { update(it); });
-        it.addEventListener('click', () => {
+        listen(it, 'mouseenter', () => { update(it); });
+        listen(it, 'click', () => {
           setTimeout(() => {
             active = nav.querySelector('.active') || it;
             update(active);
@@ -2264,12 +2476,12 @@
         });
       });
 
-      nav.addEventListener('mouseleave', () => {
+      listen(nav, 'mouseleave', () => {
         active = nav.querySelector('.active');
         update(active);
       });
 
-      nav.addEventListener('change', e => {
+      listen(nav, 'change', e => {
         if (e.target && e.target.matches('input[type="radio"]')) {
           const label = e.target.closest('label') || e.target.parentElement;
           if (label) {
@@ -2297,7 +2509,7 @@
         ? ['ضعيف جداً', 'ضعيف', 'متوسط', 'قوي', 'قوي جداً']
         : ['Very Weak', 'Weak', 'Medium', 'Strong', 'Very Strong'];
 
-      inp.addEventListener('input', () => {
+      listen(inp, 'input', () => {
         const val = inp.value;
         let score = 0;
         if (val.length >= 8) score++;
@@ -2306,6 +2518,7 @@
         if (/[^A-Za-z0-9]/.test(val)) score++;
 
         fill.className = 'nyx-strength-fill';
+        fill.style.width = '';                                   // the inline 0% below outranks every strength class
         if (val.length === 0) {
           fill.style.width = '0%';
           if (txt) txt.textContent = '';
@@ -2323,7 +2536,7 @@
     if (prefersReducedMotion()) return;
     $$('.nyx-magnetic', root).filter(m => !m._nyxMag).forEach(m => {
       m._nyxMag = true;
-      m.addEventListener('mousemove', e => {
+      listen(m, 'mousemove', e => {
         const rect = m.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
@@ -2331,7 +2544,7 @@
         const dy = e.clientY - cy;
         m.style.transform = 'translate(' + (dx * 0.3).toFixed(1) + 'px, ' + (dy * 0.3).toFixed(1) + 'px)';
       });
-      m.addEventListener('mouseleave', () => {
+      listen(m, 'mouseleave', () => {
         m.style.transform = 'translate(0, 0)';
       });
     });
@@ -2342,14 +2555,14 @@
     const fol = doc.querySelector('.nyx-cursor-follower');
     if (!fol || fol._nyxFol || prefersReducedMotion()) return;
     fol._nyxFol = true;
-    doc.addEventListener('mousemove', e => {
+    listen(doc, 'mousemove', e => {
       fol.style.left = e.clientX + 'px';
       fol.style.top = e.clientY + 'px';
       fol.style.opacity = '1';
-    });
-    doc.addEventListener('mouseleave', () => {
+    }, undefined, fol);
+    listen(doc, 'mouseleave', () => {
       fol.style.opacity = '0';
-    });
+    }, undefined, fol);
   }
 
   /* ---------- 3D tilt card ---------- */
@@ -2358,13 +2571,13 @@
     $$('.nyx-tilt', root).filter(el => !el._nyxTilt).forEach(el => {
       el._nyxTilt = true;
       const strength = parseFloat(el.dataset.nyxTiltStrength) || 15;
-      el.addEventListener('mousemove', e => {
+      listen(el, 'mousemove', e => {
         const rect = el.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width  - 0.5;  /* -0.5 → +0.5 */
         const y = (e.clientY - rect.top)  / rect.height - 0.5;
         el.style.transform = 'perspective(800px) rotateX(' + (-y * strength).toFixed(2) + 'deg) rotateY(' + (x * strength).toFixed(2) + 'deg)';
       });
-      el.addEventListener('mouseleave', () => {
+      listen(el, 'mouseleave', () => {
         el.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
       });
     });
@@ -2373,7 +2586,7 @@
   /* ---------- scroll-triggered animated counter ---------- */
   function initCounter(root) {
     const els = $$('[data-nyx-count]', root).filter(el => !el._nyxCount);
-    if (!els.length) return;
+    if (!els.length || !('IntersectionObserver' in window)) return;   // the authored number stays
     const io = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
@@ -2402,7 +2615,6 @@
     }, { threshold: 0.3 });
     els.forEach(el => {
       el._nyxCount = true;
-      el.setAttribute('aria-live', 'polite');
       el.textContent = (el.dataset.nyxPrefix || '') + '0' + (el.dataset.nyxSuffix || '');
       io.observe(el);
       onTeardown(el, () => io.unobserve(el));
@@ -2416,7 +2628,7 @@
       const text  = el.dataset.nyxText || el.textContent.trim();
       const speed = parseInt(el.dataset.nyxSpeed, 10) || 60;
       const loop  = el.hasAttribute('data-nyx-loop');
-      if (prefersReducedMotion()) { el.textContent = text; el.classList.add('nyx-typing-done'); return; }
+      if (prefersReducedMotion() || !('IntersectionObserver' in window)) { el.textContent = text; el.classList.add('nyx-typing-done'); return; }
       el.textContent = '';
       // Type by code point: indexing a string by UTF-16 unit splits astral characters, so
       // an emoji rendered as a lone surrogate (a � box) for one frame before repairing.
@@ -2445,7 +2657,7 @@
       io.observe(el);
       // A looping typewriter never stops on its own: the chain kept appending to a detached
       // node forever once the element was removed.
-      onTeardown(el, () => { stopped = true; if (timer) clearTimeout(timer); io.disconnect(); });
+      onTeardown(el, () => { stopped = true; if (timer) clearTimeout(timer); io.disconnect(); el.textContent = text; });   // never leave half a word
     });
   }
 
@@ -2475,7 +2687,7 @@
   }
   if (hasDOM) window.addEventListener('scroll', syncBackTop, { passive: true });
   doc.addEventListener('mousemove', e => {
-    const shiny = e.target.closest('.nyx-shiny-btn, .nyx-shiny-card');
+    const shiny = targetOf(e).closest('.nyx-shiny-btn, .nyx-shiny-card');
     if (shiny) {
       const rect = shiny.getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -2486,14 +2698,14 @@
   });
   /* right-click context menus */
   doc.addEventListener('contextmenu', e => {
-    const host = e.target.closest('[data-nyx-contextmenu]'); if (!host) return;
+    const host = targetOf(e).closest('[data-nyx-contextmenu]'); if (!host) return;
     const menu = el(host.getAttribute('data-nyx-contextmenu')); if (!menu) return;
     e.preventDefault();
     $$('.nyx-context-menu.open').forEach(m => { m.classList.remove('open'); });
     const vw = doc.documentElement.clientWidth, vh = doc.documentElement.clientHeight;
-    menu.style.left = Math.min(e.clientX, vw - menu.offsetWidth - 8) + 'px';
-    menu.style.top = Math.min(e.clientY, vh - menu.offsetHeight - 8) + 'px';
-    menu.classList.add('open');
+    menu.classList.add('open');                                  // it is display:none until now, so measure after
+    menu.style.left = Math.max(8, Math.min(e.clientX, vw - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(e.clientY, vh - menu.offsetHeight - 8)) + 'px';
     const fi = menu.querySelector('.nyx-dropdown-item'); if (fi) setTimeout(() => { fi.focus(); }, 20);
   });
   if (hasDOM) {
@@ -2502,7 +2714,7 @@
   }
 
   return {
-    version: '1.2.0',
+    version: '1.3.0',
     init, destroy, toast,
     openModal, openDrawer, close, closeAll,
     togglePopover, openCommandPalette, closeCommandPalette,

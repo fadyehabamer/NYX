@@ -1,6 +1,6 @@
 {
   "name": "nyx-css",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A zero-dependency CSS & JS component framework with Luminous Depth — light & dark themes, fully themeable via CSS variables, with first-class RTL and Arabic typography.",
   "keywords": [
     "css",

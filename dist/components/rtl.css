@@ -1,4 +1,4 @@
-/*! Nyx · rtl.css · v1.2.0 · MIT
+/*! Nyx · rtl.css · v1.3.0 · MIT
  * RTL mirroring layer + reduced-motion. Requires tokens.css.
  * Bundle: src/nyx.css   Docs: docs/docs.html
  */
@@ -9,10 +9,12 @@
 [dir="rtl"] .nyx-bigtype{font-family:var(--nyx-font-ar-display);font-weight:700;letter-spacing:0;line-height:1.35;padding-block:.08em}
 /* Arabic never letter-spaces: neutralise tracking + small-caps, give the drop cap a cursive face */
 [dir="rtl"] .nyx-tracking-tight,[dir="rtl"] .nyx-tracking-wide,[dir="rtl"] .nyx-tracking-wider,[dir="rtl"] .nyx-smallcaps{letter-spacing:normal;font-variant:normal}
+[dir="rtl"] .nyx-display,[dir="rtl"] .nyx-h1,[dir="rtl"] .nyx-h2,[dir="rtl"] .nyx-h6,[dir="rtl"] .nyx-overline,[dir="rtl"] .nyx-divider,[dir="rtl"] .nyx-prose h1,[dir="rtl"] .nyx-prose h2,[dir="rtl"] .nyx-table thead th,[dir="rtl"] .nyx-megamenu-col h5,[dir="rtl"] .nyx-strength-text{letter-spacing:normal}
 [dir="rtl"] .nyx-dropcap::first-letter{font-family:var(--nyx-font-ar-display)}
 [dir="rtl"] .nyx-select{background-position:left 14px center}
 [dir="rtl"] .nyx-phone select{padding:0 10px 0 24px;background-position:left 8px center}
 [dir="rtl"] .nyx-toast-wrap{animation:none}
+[dir="rtl"] .nyx-toast-wrap[data-pos$="center"]{transform:translateX(50%)}
 [dir="rtl"] .nyx-toast{animation-name:nyx-toast-in-rtl}
 [dir="rtl"] .nyx-toast.nyx-out{animation-name:nyx-toast-out-rtl}
 [dir="rtl"] .nyx-drawer{transform:translateX(-100%)}

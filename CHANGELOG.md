@@ -7,6 +7,50 @@ of truth for the version; `node build.js` stamps it into every artifact.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-30
+
+### Added
+- **Keyboard support in the date picker and calendar.** Arrow Down in the field enters the
+  calendar; arrows move by day and week (following the reading direction), Enter or Space picks.
+- **Keyboard support in the multi-select**: arrows, Enter, and options preselected in the markup
+  now show their chips.
+- **OTP inputs accept a pasted or autofilled code.**
+
+### Changed
+- **Escape closes one layer at a time.** A menu, picker or confirm dialog inside a modal closes
+  first and the modal stays open; before, one press closed everything.
+- `openModal()` on an open overlay and `close()` on a closed one no longer fire events.
+
+### Fixed
+- **A second overlay opened over the first was unusable.** The first had marked it `inert`, so it
+  could not be clicked or focused. This also hit the command palette over a modal, and toasts.
+- **Clicking outside a modal or the command palette now closes it**, as documented.
+- **`Nyx.destroy()` followed by `init()` doubled every element listener** and duplicated injected
+  nodes, so toggles cancelled themselves out. React StrictMode does this on every mount.
+- **`Nyx.confirm()` never settled when `closeAll()` dismissed it**, and closing it over a modal
+  released that modal's scroll lock.
+- **Arabic-Indic and Persian digits were discarded** by the OTP, national ID and zakat inputs.
+- **Enter in a closed combobox replaced the chosen value** with the first option, and could pick an
+  option the filter had hidden.
+- Sortable tables treated all ISO dates of one year as equal, and sorted Arabic-Indic numbers as text.
+- One arrow press activated a tab twice, and in RTL passed through the wrong tab. Switching outer
+  tabs blanked nested panels. `data-hash` now works with Arabic keys.
+- A collapse inside an accordion panel closed the panel that contained it.
+- A dropdown stayed open behind the modal its item opened; a context menu stayed open after a choice
+  and could open partly off screen; Escape left focus on a hidden menu item.
+- The password meter stayed empty after the field had been cleared once.
+- The stepper showed `0.30000000000000004` for 0.2 + 0.1 and did not announce typed values.
+- `nyx:tour-step` fired on every scroll; tour labels were inserted as HTML.
+- `Nyx.progress.start()` right after `done()` made a bar that disappeared.
+- The page's own inline `overflow` on `<body>` was erased by any Escape press.
+- Without the Umm al-Qura calendar in `Intl`, Hijri dates came out one day late.
+- Closed drawers, sheets, collapses and FAB actions stayed in the tab order. Collapse content over
+  480px and modals taller than the screen were cut off with no way to scroll.
+- Two pairs of animations shared a name, so the badge dot and dots spinner played the wrong one.
+- `nyx-focus-ripple` was documented but had no CSS rule; it now works.
+- Arabic text no longer gets letter-spacing in headings, table headers and overlines, and centred
+  toasts are centred in RTL.
+
 ## [1.2.0] — 2026-12-29
 
 The first npm release since 1.0.3; it also contains everything listed under 1.1.0.

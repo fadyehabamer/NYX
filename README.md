@@ -15,8 +15,8 @@ A zero‑dependency CSS **+** JS component framework — fully themeable, light 
 [![license](https://img.shields.io/npm/l/nyx-css?style=flat-square&color=00d4aa)](LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/fadyehabamer/NYX/badge)](https://scorecard.dev/viewer/?uri=github.com/fadyehabamer/NYX)
 ![zero deps](https://img.shields.io/badge/dependencies-0-6c63ff?style=flat-square)
-![css gzip](https://img.shields.io/badge/CSS-30kb%20gzip-00d4aa?style=flat-square)
-![js gzip](https://img.shields.io/badge/JS-23kb%20gzip-00d4aa?style=flat-square)
+![css gzip](https://img.shields.io/badge/CSS-31kb%20gzip-00d4aa?style=flat-square)
+![js gzip](https://img.shields.io/badge/JS-26kb%20gzip-00d4aa?style=flat-square)
 ![rtl](https://img.shields.io/badge/RTL-first--class-ffb020?style=flat-square)
 
 **`npm i nyx-css`** &nbsp;·&nbsp; [Live demo](https://fadyehabamer.github.io/NYX/) &nbsp;·&nbsp; [Documentation](https://fadyehabamer.github.io/NYX/docs/docs.html) &nbsp;·&nbsp; [Components](#-components) &nbsp;·&nbsp; [Theming](#-theming) &nbsp;·&nbsp; [العربية](https://fadyehabamer.github.io/NYX/docs/docs.ar.html)
