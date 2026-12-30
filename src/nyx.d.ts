@@ -201,7 +201,7 @@ declare namespace Nyx {
     close(target: Target): void;
     /** Close every open overlay. */
     closeAll(): void;
-    togglePopover(node: Element, forceState?: boolean): void;
+    togglePopover(target: Target, forceState?: boolean): void;
     openCommandPalette(): void;
     closeCommandPalette(): void;
 

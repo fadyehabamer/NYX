@@ -29,7 +29,9 @@ describe('README images', () => {
 describe('local links in pages', () => {
   const pages = execFileSync('git', ['ls-files', '*.html'], { cwd: root, encoding: 'utf8' }).split('\n')
     // locales/ holds fragments that build.js places in the root page
-    .filter((f) => f && !f.startsWith('video/') && !f.startsWith('src/locales/'));
+    .filter((f) => f && !f.startsWith('video/') && !f.startsWith('src/locales/'))
+    // git lists a deleted page until the deletion is committed
+    .filter((f) => fs.existsSync(path.join(root, f)));
 
   for (const page of pages) {
     it(page, () => {

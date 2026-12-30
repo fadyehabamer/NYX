@@ -1,4 +1,4 @@
-/*! Nyx · overlays.css · v1.2.0 · MIT
+/*! Nyx · overlays.css · v1.3.0 · MIT
  * The overlays module. Requires tokens.css.
  * Bundle: src/nyx.css   Docs: docs/docs.html
  */
@@ -7,12 +7,12 @@
    ============================================================ */
 .nyx-overlay{position:fixed;inset:0;z-index:150;display:none;background:var(--nyx-overlay-bg);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .nyx-overlay.open{display:block;animation:nyx-fade .2s var(--nyx-ease)}
-.nyx-modal{position:fixed;inset:0;z-index:160;display:none;place-items:center;padding:var(--nyx-s4)}
+.nyx-modal{position:fixed;inset:0;z-index:160;display:none;place-items:center;padding:var(--nyx-s4);overflow-y:auto}
 .nyx-modal.open{display:grid}
 .nyx-modal .nyx-modal-box{width:min(480px,100%);background:var(--nyx-surface);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius-lg);box-shadow:var(--nyx-shadow-lg);padding:var(--nyx-s5);animation:nyx-modal-in .25s var(--nyx-ease)}
 @keyframes nyx-modal-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
-.nyx-drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:160;width:min(400px,90vw);background:var(--nyx-surface);border-inline-start:1px solid var(--nyx-border);box-shadow:var(--nyx-shadow-lg);padding:var(--nyx-s5);transform:translateX(100%);transition:transform .3s var(--nyx-ease);overflow-y:auto}
-.nyx-drawer.open{transform:none}
+.nyx-drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:160;width:min(400px,90vw);background:var(--nyx-surface);border-inline-start:1px solid var(--nyx-border);box-shadow:var(--nyx-shadow-lg);padding:var(--nyx-s5);transform:translateX(100%);visibility:hidden;transition:transform .3s var(--nyx-ease),visibility .3s;overflow-y:auto}
+.nyx-drawer.open{transform:none;visibility:inherit}
 .nyx-drawer-left{inset-inline-end:auto;inset-inline-start:0;border-inline-start:none;border-inline-end:1px solid var(--nyx-border);transform:translateX(-100%)}
 .nyx-drawer-left.open{transform:none}
 .nyx-tooltip{position:relative;display:inline-flex}
@@ -33,8 +33,13 @@
 @keyframes nyx-pop-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
 /* collapse + accordion */
-.nyx-collapse{max-height:0;overflow:hidden;transition:max-height .3s var(--nyx-ease)}
-.nyx-collapse.open{max-height:480px}
+.nyx-collapse{max-height:0;overflow:hidden;visibility:hidden;transition:max-height .3s var(--nyx-ease),visibility .3s}
+/* content taller than 480px scrolls rather than being cut off; browsers that can animate to auto show it whole */
+.nyx-collapse.open{max-height:480px;overflow-y:auto;visibility:inherit}
+@supports (interpolate-size:allow-keywords){
+  .nyx-collapse{interpolate-size:allow-keywords}
+  .nyx-collapse.open{max-height:max-content;overflow:hidden}
+}
 .nyx-accordion{display:flex;flex-direction:column;gap:var(--nyx-s2)}
 .nyx-accordion-item{border:1px solid var(--nyx-border);border-radius:var(--nyx-radius);overflow:hidden;background:var(--nyx-surface)}
 .nyx-accordion-head{width:100%;text-align:start;background:none;border:none;color:var(--nyx-text);font-family:var(--nyx-font-body);font-weight:500;font-size:var(--nyx-fs-sm);padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:color .2s var(--nyx-ease)}
@@ -44,7 +49,7 @@
 .nyx-accordion-body{padding:0 16px 16px;font-size:var(--nyx-fs-sm);color:var(--nyx-text-muted)}
 
 /* carousel */
-.nyx-carousel{position:relative;border-radius:var(--nyx-radius-lg);overflow:hidden;border:1px solid var(--nyx-border)}
+.nyx-carousel{position:relative;touch-action:pan-y;border-radius:var(--nyx-radius-lg);overflow:hidden;border:1px solid var(--nyx-border)}
 .nyx-carousel:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--nyx-accent) 40%,transparent)}
 .nyx-slide{display:none}
 .nyx-slide.active{display:block;animation:nyx-fade .4s var(--nyx-ease)}

@@ -1,4 +1,4 @@
-/*! Nyx · motion.css · v1.2.0 · MIT
+/*! Nyx · motion.css · v1.3.0 · MIT
  * The motion module. Requires tokens.css.
  * Bundle: src/nyx.css   Docs: docs/docs.html
  */
@@ -65,8 +65,8 @@
 [dir="rtl"] .nyx-anim-underline::after{transform-origin:left}
 [dir="rtl"] .nyx-anim-underline:hover::after,[dir="rtl"] .nyx-anim-underline:focus-visible::after{transform-origin:right}
 /* attention seekers */
-.nyx-anim-bounce{animation:nyx-bounce 1s var(--nyx-ease) infinite}
-@keyframes nyx-bounce{0%,100%{transform:translateY(0)}25%{transform:translateY(-12px)}50%{transform:translateY(0)}75%{transform:translateY(-5px)}}
+.nyx-anim-bounce{animation:nyx-hop 1s var(--nyx-ease) infinite}
+@keyframes nyx-hop{0%,100%{transform:translateY(0)}25%{transform:translateY(-12px)}50%{transform:translateY(0)}75%{transform:translateY(-5px)}}
 .nyx-anim-shake{animation:nyx-shake .5s var(--nyx-ease)}
 @keyframes nyx-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .nyx-anim-wiggle{animation:nyx-wiggle .6s var(--nyx-ease) infinite}

@@ -1,4 +1,4 @@
-/*! Nyx · forms-plus.css · v1.2.0 · MIT
+/*! Nyx · forms-plus.css · v1.3.0 · MIT
  * The forms-plus module. Requires tokens.css.
  * Bundle: src/nyx.css   Docs: docs/docs.html
  */
@@ -23,7 +23,7 @@
 .nyx-multiselect-menu{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:120;background:var(--nyx-surface-2);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius);box-shadow:var(--nyx-shadow-lg);padding:6px;max-height:220px;overflow:auto;display:none}
 .nyx-multiselect.open .nyx-multiselect-menu{display:block;animation:nyx-fade .15s var(--nyx-ease)}
 .nyx-multiselect-opt{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--nyx-radius-sm);cursor:pointer;font-size:var(--nyx-fs-sm);color:var(--nyx-text-muted)}
-.nyx-multiselect-opt:hover{background:var(--nyx-glass);color:var(--nyx-text)}
+.nyx-multiselect-opt:hover,.nyx-multiselect-opt.active{background:var(--nyx-glass);color:var(--nyx-text)}
 .nyx-multiselect-opt.selected{color:var(--nyx-text)}
 .nyx-multiselect-opt.selected::after{content:"✓";margin-inline-start:auto;color:var(--nyx-accent);font-weight:700}
 .nyx-multiselect-opt[hidden]{display:none}

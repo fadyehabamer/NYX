@@ -708,7 +708,7 @@ function referenceScript() {
     const url = new URL(location.href);
     q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
     kind !== 'all' ? url.searchParams.set('kind', kind) : url.searchParams.delete('kind');
-    history.replaceState(null, '', url);
+    try { history.replaceState(null, '', url); } catch (e) {}      // some browsers refuse this over file://
   }
 
   document.querySelectorAll('.ref-filters button').forEach((b) => b.addEventListener('click', () => {

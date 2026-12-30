@@ -1,4 +1,4 @@
-# nyx-css (Nyx) v1.2.0
+# nyx-css (Nyx) v1.3.0
 
 > A zero-dependency CSS & JS component framework with Luminous Depth — light & dark themes, fully themeable via CSS variables, with first-class RTL and Arabic typography.
 
@@ -19,7 +19,7 @@ runtime auto-initializes on load and exposes `window.Nyx`.
 - [Searchable reference](https://fadyehabamer.github.io/NYX/reference.html) — the same surface as a filterable page.
 - [manifest.json](https://fadyehabamer.github.io/NYX/dist/manifest.json) — machine-readable: every class (section, module, source line, tokens it reads) and every behaviour (selectors, attributes, events).
 
-## Component sections (40 sections, 1257 classes)
+## Component sections (40 sections, 1258 classes)
 - 1. LAYOUT (154)
 - 2. TYPOGRAPHY (24)
 - 3. BUTTONS (19)
@@ -32,7 +32,7 @@ runtime auto-initializes on load and exposes `window.Nyx`.
 - 10. SIGNATURE ELEMENTS (32)
 - 11. MORE COMPONENTS (v1.0) (25)
 - 12. BIG TYPE & MOTION (v1.0) (34)
-- 13. UTILITIES & HELPERS (v1.0) (586)
+- 13. UTILITIES & HELPERS (v1.0) (587)
 - 14. HIERARCHY (v1.0) — file/org trees, vertical + horizontal (6)
 - 15. REGIONAL — built for MENA (v1.0) (4)
 - 16. FORMS+ (v1.0) — combobox, multi-select, phone, date picker (14)
@@ -44,7 +44,7 @@ runtime auto-initializes on load and exposes `window.Nyx`.
 - 22. CODE BLOCK (v1.0) — titled code window + syntax tokens + copy (12)
 - 23. BLOCKS (v1.0) — chat, slider, steps, testimonial, pricing, kanban, notifications (31)
 - 24. BLOCKS+ (v1.0) — gauge · ring · heatmap · stats · skeletons · nav · overlays · media · hijri (47)
-- RTL — flips for physical properties not covered by logical CSS (17)
+- RTL — flips for physical properties not covered by logical CSS (27)
 - 25. MEDIA (4)
 - 26. ENHANCEMENTS (16)
 - 3D Tilt Card (.nyx-tilt) (2)

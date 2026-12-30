@@ -1,4 +1,4 @@
-/*! Nyx · extras.css · v1.2.0 · MIT
+/*! Nyx · extras.css · v1.3.0 · MIT
  * The extras module. Requires tokens.css.
  * Bundle: src/nyx.css   Docs: docs/docs.html
  */
@@ -59,7 +59,8 @@
 .nyx-calendar-grid .day.disabled{opacity:.3;cursor:not-allowed}
 .nyx-calendar-foot{display:flex;gap:var(--nyx-s2);justify-content:flex-end;margin-top:var(--nyx-s3);padding-top:var(--nyx-s3);border-top:1px solid var(--nyx-border)}
 .nyx-calendar-foot button{background:none;border:0;color:var(--nyx-accent);font-family:var(--nyx-font-body);font-size:var(--nyx-fs-sm);font-weight:600;cursor:pointer;padding:4px 10px;border-radius:var(--nyx-radius-sm);transition:background .15s var(--nyx-ease)}
-.nyx-calendar-foot button:hover{background:var(--nyx-glass)}
+.nyx-calendar-foot button:disabled{opacity:.4;cursor:not-allowed}
+.nyx-calendar-foot button:hover:not(:disabled){background:var(--nyx-glass)}
 
 /* file item */
 .nyx-file{display:flex;align-items:center;gap:var(--nyx-s3);padding:12px 14px;background:var(--nyx-surface);border:1px solid var(--nyx-border);border-radius:var(--nyx-radius)}

@@ -1,4 +1,4 @@
-/*! Nyx · enhancements.css · v1.2.0 · MIT
+/*! Nyx · enhancements.css · v1.3.0 · MIT
  * The enhancements module. Requires tokens.css.
  * Bundle: src/nyx.css   Docs: docs/docs.html
  */
@@ -110,7 +110,7 @@
 }
 .nyx-strength-bar {
   height: 4px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--nyx-border);
   border-radius: var(--nyx-radius-sm);
   overflow: hidden;
   margin-top: 4px;
@@ -239,12 +239,12 @@
   overflow: hidden;
   white-space: nowrap;
   border-inline-end: 2px solid var(--nyx-accent);
-  animation: nyx-blink 0.85s step-end infinite;
+  animation: nyx-caret 0.85s step-end infinite;
 }
 .nyx-typewriter.nyx-typing-done {
-  animation: nyx-blink 0.85s step-end infinite;
+  animation: nyx-caret 0.85s step-end infinite;
 }
-@keyframes nyx-blink {
+@keyframes nyx-caret {
   0%, 100% { border-color: var(--nyx-accent); }
   50%       { border-color: transparent; }
 }

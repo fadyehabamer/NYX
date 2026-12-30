@@ -1,6 +1,6 @@
 'use strict';
-// Regression tests for the correctness + security defects found in the 2026-07 audit
-// (notes/AUDIT-2026-07.md). Each case failed against the code as shipped in v1.1.0.
+// Regression tests for the correctness + security defects found in the 2026-07 audit.
+// Each case failed against the code as shipped in v1.1.0.
 const { describe, it, after } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
